@@ -108,7 +108,7 @@ Air quality: the national **ICA feed from MITECO** (Ministerio para la Transici√
 
 ## Built with
 
-I am not a software engineer. I built Aura with AI assistants, mainly [Claude Code](https://claude.com/claude-code) (Anthropic), so treat the code accordingly and check anything that matters. Privacy: see [`PRIVACY.md`](PRIVACY.md). Aura also includes optional local notifications for warnings and bulletins (off by default, no server) and a tip jar whose tips unlock nothing.
+I am an architect who builds. I build with AI coding assistants (mainly [Claude Code](https://claude.com/claude-code), Anthropic), designing, reviewing and testing the result. Treat the code accordingly and check anything that matters. Privacy: see [`PRIVACY.md`](PRIVACY.md). Aura also includes optional local notifications for warnings and bulletins (off by default, no server) and a tip jar whose tips unlock nothing.
 
 ## License
 
