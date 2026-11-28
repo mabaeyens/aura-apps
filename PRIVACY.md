@@ -53,9 +53,7 @@ only what's needed to answer "what's the weather where I am" and reads the answe
 ## Data that stays on your device
 
 Cached forecasts, your chosen background theme, and last-used settings live on your device.
-They are not synced anywhere and never sent to me. Aura can also show notifications. They are
-off by default, and when you turn them on they are scheduled on your device, with no server
-involved.
+They are not synced anywhere and never sent to me. Aura can also show notifications. They are off by default. If you turn them on, Aura creates them on your device when a refresh finds a change, with no server of mine involved.
 
 ## Tips
 
