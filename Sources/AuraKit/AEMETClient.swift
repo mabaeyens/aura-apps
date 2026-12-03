@@ -6,7 +6,7 @@ import os
 /// AEMET uses a two-call model: the first request returns a small JSON envelope
 /// containing a temporary `datos` URL, and a second request to that URL returns the
 /// actual payload. The payload is served as ISO-8859-1, so it is re-encoded to UTF-8
-/// before decoding. The API key is passed as the `api_key` query parameter.
+/// before decoding. The API key is sent in the `api_key` request header.
 public struct AEMETClient: Sendable {
 
     public enum ClientError: Error, Sendable {
@@ -22,8 +22,9 @@ public struct AEMETClient: Sendable {
     private let session: URLSession
     private let base = "https://opendata.aemet.es/opendata/api"
 
-    /// The key rides in the `api_key` query parameter (AEMET's only supported scheme), so these requests
-    /// must never be cached: a persistent `URLCache` writes the key-bearing URL into `Cache.db` on disk.
+    /// The key rides in the `api_key` header. AEMET stopped honouring the `?api_key=` query form for older
+    /// keys (verified 2026-12-03: the same key got 401 "API key invalido" as a query parameter and 200 as a
+    /// header), and a header also keeps the key out of URLs and logs. Requests are still never cached.
     /// This ephemeral session keeps no on-disk cache, cookies, or credential store.
     private static let uncachedSession: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -97,9 +98,19 @@ public struct AEMETClient: Sendable {
     private func requestEnvelope(path: String) async throws -> Envelope {
         guard !apiKey.isEmpty else { throw ClientError.missingAPIKey }
         guard var comps = URLComponents(string: base + path) else { throw ClientError.invalidParameter(path) }
-        comps.queryItems = [URLQueryItem(name: "api_key", value: apiKey)]
         guard let url = comps.url else { throw ClientError.invalidParameter(path) }
-        let data = try await perform(url)
+        let data: Data
+        do {
+            data = try await perform(url, apiKey: apiKey)
+        } catch ClientError.http(let code) where code == 401 || code == 403 {
+            // AEMET honours the key differently per key: some work only in the `api_key` header, older ones
+            // only as the `?api_key=` query parameter (verified 2026-12-03). Try the other form once before
+            // reporting the key as rejected. The query form is never logged (`perform` logs host + path).
+            Self.log.log("AEMET \(path, privacy: .public) rejected the header key; retrying as query parameter")
+            comps.queryItems = [URLQueryItem(name: "api_key", value: apiKey)]
+            guard let queryURL = comps.url else { throw ClientError.http(code) }
+            data = try await perform(queryURL)
+        }
         do {
             return try JSONDecoder().decode(Envelope.self, from: data)
         } catch {
@@ -115,16 +126,18 @@ public struct AEMETClient: Sendable {
     /// backoff. Both AEMET calls in the two-step model funnel through here, so every product —
     /// envelope and `datos` payload alike — counts against the same per-key budget. Returns the
     /// body on 200; throws `.rateLimited` after exhausting retries, `.http(code)` for anything else.
-    private func perform(_ url: URL) async throws -> Data {
+    private func perform(_ url: URL, apiKey: String? = nil) async throws -> Data {
         var attempt = 0
-        // Host + path only: the query string carries the API key and must never reach a log.
+        // Host + path only: never log the query string or headers.
         let target = "\(url.host ?? "?")\(url.path)"
+        var request = URLRequest(url: url)
+        if let apiKey { request.setValue(apiKey, forHTTPHeaderField: "api_key") }
         while true {
             try await RequestPacer.shared.waitForSlot()
             let data: Data
             let response: URLResponse
             do {
-                (data, response) = try await session.data(from: url)
+                (data, response) = try await session.data(for: request)
             } catch {
                 let ns = error as NSError
                 Self.log.error("AEMET \(target, privacy: .public) transport error \(ns.domain, privacy: .public) \(ns.code, privacy: .public): \(ns.localizedDescription, privacy: .public)")
