@@ -430,14 +430,14 @@
 /* Help sheet. The sky-condition names in the legend are AEMET data and stay Spanish (kept as
    literals in the view). The UV band names also stay Spanish to mirror the on-device vocabulary;
    only the advice beside them localizes. Settings → API key and blue→red keep their arrows. */
-"help.apiKey.intro"      = "Aura shows the AEMET forecast, which is public and free. To use it you need your own key, also free and personal.";
+"help.apiKey.intro"      = "Aura shows the AEMET forecast, which is public and free. To use it you need your own key, also free and personal. AEMET keys last 3 months, so you will need to renew it a few times a year.";
 "help.step1"             = "Open the AEMET page (button below).";
 "help.step2"             = "Enter your email and accept the terms.";
-"help.step3"             = "AEMET sends you the key by email (check spam too).";
-"help.step4"             = "Paste it in Settings → API key.";
+"help.step3"             = "AEMET sends two emails: confirm the link in the first and copy the key from the second (check spam too).";
+"help.step4"             = "Paste it in Settings → API key, or tap Paste after copying it.";
 "help.requestKey"        = "Request my key from AEMET";
 "help.yourKey.title"     = "Your AEMET key";
-"help.yourKey.body"      = "If the forecast stops updating, request another key the same way and paste it in again.";
+"help.yourKey.body"      = "Aura warns you under the weather a week before your key expires. If the forecast stops updating, request another key the same way and paste it in again.";
 "help.sky.title"         = "Sky conditions";
 "help.sky.body"          = "At night, the sun in these icons becomes a moon.";
 "help.tempMax.title"     = "Maximum temperature";

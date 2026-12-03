@@ -430,14 +430,14 @@
 /* Help sheet. The sky-condition names in the legend are AEMET data and stay Spanish (kept as
    literals in the view). The UV band names also stay Spanish to mirror the on-device vocabulary;
    only the advice beside them localizes. Ajustes → Clave API and azul→rojo keep their arrows. */
-"help.apiKey.intro"      = "Aura muestra la previsión de AEMET, que es pública y gratuita. Para usarla necesitas tu propia clave, también gratis y personal.";
+"help.apiKey.intro"      = "Aura muestra la previsión de AEMET, que es pública y gratuita. Para usarla necesitas tu propia clave, también gratis y personal. Las claves de AEMET duran 3 meses, así que tendrás que renovarla unas cuantas veces al año.";
 "help.step1"             = "Abre la página de AEMET (botón de abajo).";
 "help.step2"             = "Escribe tu correo y acepta las condiciones.";
-"help.step3"             = "AEMET te envía la clave por correo (mira también en spam).";
-"help.step4"             = "Pégala en Ajustes → Clave API.";
+"help.step3"             = "AEMET te envía dos correos: confirma el enlace del primero y copia la clave del segundo (mira también en spam).";
+"help.step4"             = "Pégala en Ajustes → Clave API, o toca Pegar después de copiarla.";
 "help.requestKey"        = "Solicitar mi clave en AEMET";
 "help.yourKey.title"     = "Tu clave de AEMET";
-"help.yourKey.body"      = "Si la previsión deja de actualizarse, pide otra clave del mismo modo y vuelve a pegarla.";
+"help.yourKey.body"      = "Aura te avisa bajo el tiempo una semana antes de que caduque tu clave. Si la previsión deja de actualizarse, pide otra clave del mismo modo y vuelve a pegarla.";
 "help.sky.title"         = "Condiciones del cielo";
 "help.sky.body"          = "De noche, el sol de estos iconos se convierte en luna.";
 "help.tempMax.title"     = "Temperatura máxima";

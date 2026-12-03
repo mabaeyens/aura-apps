@@ -26,7 +26,7 @@ That shape is forced by AEMET's OpenData limits:
 - **50 requests per minute, global.** Paced on-device by a request pacer with 429 backoff.
 - **Two calls per reading.** Every value is an envelope call that returns a temporary `datos` URL, then a fetch of that URL.
 - **Different cadences.** Forecasts refresh a few times a day, observations roughly hourly. Aura refreshes on that real cadence rather than on every widget wake, and skips a location it fetched recently.
-- **The key expires every 3 months.** It is free and tied to an email. When it stops working, request another the same way. The key lives in the Keychain, never in the binary or the repo.
+- **The key expires every 3 months.** It is free and tied to an email. Aura reads the expiry date from the key itself, shows it in Ajustes, and puts a notice under the weather in the hero a week before it lapses, once it has, or whenever AEMET rejects it. Renewal is a manual web form on AEMET's side (two emails, no API), so Ajustes links to it and has a Paste button that skips the keyboard's paste prompt. AEMET accepts a given key either as the `api_key` header or as a query parameter, depending on the key, so the client tries the header first and remembers which form worked for each key. The key lives in the Keychain, never in the binary or the repo.
 
 AEMET forecasts are keyed by INE municipality code and observations by station code, so the app bundles a lookup that turns a location into its nearest municipality and its nearest station. When the network is unavailable, or the Watch is away from the phone, every surface shows the last cached values. That offline fallback is core to the design, not an error state. Sun and moon times are computed on-device (NOAA / Meeus solar equations, I did not check them against Observatorio Astronómico Nacional tables), with no AEMET call.
 
@@ -37,7 +37,7 @@ A thin shell over `AuraKit`, with a Spanish and English interface that follows t
 - **Hoy**: the full card stack for the selected municipality over a live sun-tracking sky. It opens on an **editorial hero**: the temperature and two lines of natural-language Spanish prose (generated on-device by `ForecastPhrase`) sitting straight on the sky, with the place named `LOCALIDAD · Momento` (Amanecer / Mañana / Mediodía / Tarde / Atardecer / Noche). Below it: current conditions (with the nearest station's observed temperature), the hourly strip, the multi-day outlook, a sunrise→sunset arc, a wind compass, air quality (MITECO ICA), the UV index, the nearest regional radar, the AEMET narrative bulletin, and a "Noticias" stream. Each card renders from the shared `AuraKit`, so the Watch shows the same cards resized. The wind, air-quality and UV cards open a tap-through reference-scale sheet (Beaufort, ICA levels, WHO UV bands).
 - **Predicción**: the official, human-written forecast bulletin AEMET issues for the autonomous community, with its issue date. Read from AEMET's OpenData normalized-text products, resolved to the bulletin that covers today (AEMET's `hoy` product is amendment-only, so this falls back to the daily `manana` archive, see `AEMETClient.comunidadBulletin`). The same bulletin also appears as a card in the Hoy stack.
 - **Ubicaciones**: favorites. Pick the active location, search any Spanish municipality from the bundled list, use the current GPS location (it snaps to the nearest bundled municipality), reorder, delete.
-- **Ajustes**: enter the AEMET API key (stored in the Keychain), pick the sky-background family (Paisaje / Ciudad), and reach the About screen (attribution and a dedication to my parents).
+- **Ajustes**: enter or paste the AEMET API key (stored in the Keychain; its expiry date is shown), pick the sky-background family (Paisaje / Ciudad), and reach the About screen (attribution and a dedication to my parents).
 - **Ayuda**: how to request your own free AEMET key (with a link to the sign-up page) and a legend for every icon in the app, even the obvious ones (the drop-with-waves is humidity, not rain). Colour scales aren't repeated. Each card opens its own on a tap.
 - **First-run intro** (`OnboardingView`): a few swipeable pages over the live sky shown once on first launch (gated by `@AppStorage("hasOnboardedV1")` in `RootView`): what Aura is, that it needs a free AEMET key (with a request button), where the widgets live, and a done page, with a **Pasar** (skip) for anyone who just wants the weather.
 
@@ -96,7 +96,7 @@ swift build
 swift test
 ```
 
-The unit tests (about 240 test functions across 41 files) cover the pure logic, for example the wind rose, solar times, hero phrasing, localization, refresh gating and parsers, and need no network or API key. They are not a full UI or device test suite.
+The unit tests (about 250 test functions across 43 files) cover the pure logic, for example the wind rose, solar times, hero phrasing, localization, refresh gating and parsers, and need no network or API key. They are not a full UI or device test suite.
 
 ## Data & attribution
 

@@ -1,4 +1,10 @@
 # Changelog
+## v1.5.0 (build 1)
+- Aura no longer stops updating without saying why when AEMET expires or rejects your key. A notice under the weather appears a week before the key lapses, once it has, or whenever AEMET rejects it, and Ajustes shows the expiry date, links to the renewal page and has a Paste button for the new key.
+- Keys that AEMET only accepts as a URL parameter work again. Aura tries the header first and remembers which form each key needs, so there is no extra request on every refresh.
+- The moon is drawn where it really is in the sky, with its true phase and tilt, and is left out while it is below the horizon. Once it has set, the Luna strip draws its whole path, shows when it set and counts down to the next sunrise.
+- The medium widget keeps the next four hours at a fixed width, and a long condition like "Cubierto con lluvia escasa" wraps on the left instead of squeezing them.
+- Failed refreshes and backoff are now logged, so a stall can be diagnosed from the device.
 
 ## v1.4.0 (build 1)
 
