@@ -144,7 +144,10 @@ public enum AuraRefreshCore {
         guard let client = makeClient() else { return .noop }
         // A recent 429 or rejected key parks passive refreshes (see `SharedCache.refreshBackoffUntil`); only
         // a forced pull goes through, and a success below clears it.
-        if !force, let until = SharedCache.refreshBackoffUntil, until > Date() { return .noop }
+        if !force, let until = SharedCache.refreshBackoffUntil, until > Date() {
+            Self.log.log("Refresh skipped: parked by backoff until \(until.formatted(.iso8601), privacy: .public)")
+            return .noop
+        }
         var firstError: String?
         func note(_ error: Error) { if firstError == nil { firstError = message(for: error) } }
 
@@ -264,7 +267,10 @@ public enum AuraRefreshCore {
         // refreshes so the next widget reload or background pass doesn't repeat the doomed calls.
         let legErrors = [obsError, uvError, alertsError, bulletinError].compactMap { $0 }
         var fatal = legErrors.first(where: Self.isAuthRejection) != nil
-        if fatal { SharedCache.refreshBackoffUntil = Date().addingTimeInterval(Self.authBackoff) }
+        if fatal {
+            SharedCache.parkForRejectedKey(until: Date().addingTimeInterval(Self.authBackoff))
+            Self.log.error("Backoff set (auth rejected by a leg) for \(Int(Self.authBackoff), privacy: .public)s")
+        }
 
         var events: [RefreshEvent] = []
         var didUpdate = false
@@ -290,9 +296,11 @@ public enum AuraRefreshCore {
             case .failure(let error):
                 note(error)
                 if Self.isAuthRejection(error) {
-                    SharedCache.refreshBackoffUntil = Date().addingTimeInterval(Self.authBackoff); fatal = true
+                    SharedCache.parkForRejectedKey(until: Date().addingTimeInterval(Self.authBackoff)); fatal = true
+                    Self.log.error("Backoff set (auth rejected for \(location.ine, privacy: .public)) for \(Int(Self.authBackoff), privacy: .public)s")
                 } else if case AEMETClient.ClientError.rateLimited = error {
                     SharedCache.refreshBackoffUntil = Date().addingTimeInterval(Self.rateLimitBackoff); fatal = true
+                    Self.log.error("Backoff set (rate limited at \(location.ine, privacy: .public)) for \(Int(Self.rateLimitBackoff), privacy: .public)s")
                     // The phone and the Watch draw on one AEMET key, so one device's 429 parks the other too.
                     #if canImport(WatchConnectivity)
                     WatchSync.shared.shareBackoff()
@@ -361,6 +369,7 @@ public enum AuraRefreshCore {
         return RefreshOutcome(events: events, didUpdate: didUpdate, errorMessage: firstError)
     }
 
+    private static let log = Logger(subsystem: "com.mab.Aura", category: "refresh")
     private static let authBackoff: TimeInterval = 60 * 60
     private static let rateLimitBackoff: TimeInterval = 10 * 60
 

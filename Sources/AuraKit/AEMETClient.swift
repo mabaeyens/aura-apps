@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Minimal client for the AEMET OpenData API.
 ///
@@ -116,11 +117,28 @@ public struct AEMETClient: Sendable {
     /// body on 200; throws `.rateLimited` after exhausting retries, `.http(code)` for anything else.
     private func perform(_ url: URL) async throws -> Data {
         var attempt = 0
+        // Host + path only: the query string carries the API key and must never reach a log.
+        let target = "\(url.host ?? "?")\(url.path)"
         while true {
             try await RequestPacer.shared.waitForSlot()
-            let (data, response) = try await session.data(from: url)
-            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let data: Data
+            let response: URLResponse
+            do {
+                (data, response) = try await session.data(from: url)
+            } catch {
+                let ns = error as NSError
+                Self.log.error("AEMET \(target, privacy: .public) transport error \(ns.domain, privacy: .public) \(ns.code, privacy: .public): \(ns.localizedDescription, privacy: .public)")
+                throw error
+            }
+            let http = response as? HTTPURLResponse
+            let code = http?.statusCode ?? 0
             if code == 200 { return data }
+            // Non-200: record the status, Retry-After and AEMET's own JSON status body (no key in it), so a
+            // rejected key can be told apart from a throttle or an outage after the fact.
+            let retryAfter = http?.value(forHTTPHeaderField: "Retry-After") ?? "none"
+            let body = String(decoding: data.prefix(200), as: UTF8.self)
+                .replacingOccurrences(of: "\n", with: " ")
+            Self.log.error("AEMET \(target, privacy: .public) HTTP \(code, privacy: .public) attempt \(attempt, privacy: .public) retry-after \(retryAfter, privacy: .public) body \(body, privacy: .public)")
             if code == 429, attempt < 2 {
                 attempt += 1
                 let backoff = pow(2.0, Double(attempt))   // 2 s, then 4 s
@@ -133,6 +151,8 @@ public struct AEMETClient: Sendable {
             throw ClientError.http(code)
         }
     }
+
+    private static let log = Logger(subsystem: "com.mab.Aura", category: "aemet")
 
     /// Runs the two-call model for `path` where the payload is a plain-text bulletin
     /// (the normalized `prediccion/{ambito}/{dia}/{area}` products) rather than JSON.

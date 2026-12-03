@@ -96,9 +96,28 @@ public enum SharedCache {
     public static var refreshBackoffUntil: Date? {
         get { groupDefaults?.object(forKey: refreshBackoffUntilKey) as? Date }
         set {
+            // Any new backoff (or its clearing) voids the old reason; an auth rejection re-marks it via
+            // `parkForRejectedKey(until:)`.
+            groupDefaults?.removeObject(forKey: keyRejectedKey)
             if let newValue { groupDefaults?.set(newValue, forKey: refreshBackoffUntilKey) }
             else { groupDefaults?.removeObject(forKey: refreshBackoffUntilKey) }
         }
+    }
+
+    private static let keyRejectedKey = "AuraKit.keyRejected"
+
+    /// True while the current backoff was earned by AEMET rejecting the key (401/403, "expirado"), as
+    /// opposed to a rate limit. Lets the UI keep saying "your key is the problem" across launches, when a
+    /// parked refresh returns no error of its own.
+    public static var keyRejected: Bool {
+        guard let until = refreshBackoffUntil, until > Date() else { return false }
+        return groupDefaults?.bool(forKey: keyRejectedKey) ?? false
+    }
+
+    /// Park passive refreshes because AEMET rejected the key, and remember that that is why.
+    public static func parkForRejectedKey(until: Date) {
+        refreshBackoffUntil = until
+        groupDefaults?.set(true, forKey: keyRejectedKey)
     }
 
     /// The `updated` stamp of the primary snapshot last pushed to the Watch. A widget refresh writes newer

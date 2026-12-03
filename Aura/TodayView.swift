@@ -57,6 +57,8 @@ struct TodayView: View {
     @State private var errorMessage: String?
     /// The last refresh failed while an older snapshot is still on screen: say so instead of leaving only the stamp.
     @State private var refreshFailedWithCache = false
+    /// The last refresh failed because AEMET rejected the key (shown instead of the generic failure notice).
+    @State private var refreshKeyRejected = false
     /// Which location `snapshot` belongs to, and when it was read — so a tab re-appearance or app
     /// foreground doesn't trigger a refresh when the on-screen data is already recent.
     @State private var loadedINE: String?
@@ -304,7 +306,10 @@ struct TodayView: View {
                     if !store.apiKeyPresent { keyBanner }
 
                     if let snap = displaySnapshot {
-                        if refreshFailedWithCache, snap.freshness(at: displayNow) != .fresh {
+                        if store.apiKeyPresent, refreshKeyRejected || SharedCache.keyRejected {
+                            // AEMET said the key is expired or invalid: say that, not a generic "couldn't update".
+                            notice { Label(auraString("error.invalidKey"), systemImage: "key") }
+                        } else if refreshFailedWithCache, snap.freshness(at: displayNow) != .fresh {
                             notice { Label(auraString("today.refreshFailed", AuraTime.stamp(snap.updated, now: displayNow)),
                                            systemImage: "wifi.slash") }
                         }
@@ -369,6 +374,7 @@ struct TodayView: View {
         isLoading = true
         errorMessage = nil
         refreshFailedWithCache = false
+        refreshKeyRejected = false
         // A manual pull-to-refresh (force) refreshes only the place on screen; a passive load (launch,
         // returning to foreground) fills every stale favourite. Either way the shared national feeds are
         // fetched once and the whole favourites list is pruned/watch-synced. Read this location's snapshot
@@ -396,13 +402,14 @@ struct TodayView: View {
             WidgetCenter.shared.reloadAllTimelines()
             errorMessage = nil
             refreshFailedWithCache = refreshError != nil
+            refreshKeyRejected = refreshError == auraString("error.invalidKey")
             await loadRadar(for: location, force: force)
             await loadSurface()
             await loadNational(force: force)
             news = await NewsService.latest(force: force)
         } else {
             // Nothing cached yet and the refresh couldn't fill it — surface why, if we know.
-            errorMessage = refreshError ?? auraString("today.loadError")
+            errorMessage = refreshError ?? (SharedCache.keyRejected ? auraString("error.invalidKey") : auraString("today.loadError"))
         }
         isLoading = false
     }
