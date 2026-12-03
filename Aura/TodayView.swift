@@ -308,7 +308,18 @@ struct TodayView: View {
                     if let snap = displaySnapshot {
                         if store.apiKeyPresent, refreshKeyRejected || SharedCache.keyRejected {
                             // AEMET said the key is expired or invalid: say that, not a generic "couldn't update".
-                            notice { Label(auraString("error.invalidKey"), systemImage: "key") }
+                            notice {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Label(auraString("error.invalidKey"), systemImage: "key")
+                                    Text(auraString("settings.key.requestSteps")).font(.footnote)
+                                    Link(destination: AuraKeychain.requestURL) {
+                                        Label(auraString("settings.key.request"), systemImage: "arrow.up.right.square")
+                                    }
+                                    KeyPasteButton { saved in
+                                        if saved { refreshKeyRejected = false; Task { await load(force: true) } }
+                                    }
+                                }
+                            }
                         } else if refreshFailedWithCache, snap.freshness(at: displayNow) != .fresh {
                             notice { Label(auraString("today.refreshFailed", AuraTime.stamp(snap.updated, now: displayNow)),
                                            systemImage: "wifi.slash") }

@@ -16,6 +16,7 @@ struct SettingsView: View {
     /// Result of the last "Verify Key" tap, and whether a check is in flight.
     @State private var verifying = false
     @State private var verifyResult: AEMETClient.KeyCheck?
+    @State private var pasteRejected = false
 
     /// The system's actual Background App Refresh permission for Aura, surfaced directly rather than left
     /// to a silent `BGTaskScheduler.submit` failure: when this isn't `.available`, the background top-up
@@ -48,6 +49,19 @@ struct SettingsView: View {
                     SecureField(auraString("settings.apiKey.placeholder"), text: $keyInput)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    HStack {
+                        Text(auraString("settings.key.pasteLabel"))
+                        Spacer()
+                        KeyPasteButton { saved in
+                            pasteRejected = !saved
+                            justSaved = saved
+                            if saved { keyInput = ""; verify() }
+                        }
+                    }
+                    if pasteRejected {
+                        Label(auraString("settings.key.pasteInvalid"), systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange)
+                    }
                     Button(auraString("settings.saveKey")) { save() }
                         .disabled(keyInput.trimmingCharacters(in: .whitespaces).isEmpty)
                     Button(auraString("settings.verifyKey")) { verify() }
@@ -70,10 +84,21 @@ struct SettingsView: View {
                             store.apiKeyPresent ? auraString("settings.keyStored") : auraString("settings.keyNotStored"),
                             systemImage: store.apiKeyPresent ? "checkmark.seal" : "key"
                         )
+                        if let expiry = AuraKeychain.apiKeyExpiry() {
+                            let expired = expiry <= Date()
+                            let soon = !expired && expiry.timeIntervalSinceNow < 7 * 86_400
+                            Text(auraString(expired ? "settings.key.expired" : "settings.key.expires",
+                                            expiry.formatted(date: .long, time: .omitted)))
+                                .foregroundStyle(expired ? .red : (soon ? .orange : .secondary))
+                        }
                         if justSaved {
                             Text(auraString("settings.keyUpdated")).foregroundStyle(.green)
                         }
                         Text(auraString("settings.apiKey.footer"))
+                        Link(destination: AuraKeychain.requestURL) {
+                            Label(auraString("settings.key.request"), systemImage: "arrow.up.right.square")
+                        }
+                        Text(auraString("settings.key.requestSteps"))
                     }
                 }
 

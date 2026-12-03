@@ -33,6 +33,36 @@ public enum AuraKeychain {
         load(account: apiKeyAccount)
     }
 
+    /// When the stored key stops working, read from the `exp` claim of the key (an AEMET key is a JWT).
+    /// Nil when there is no key or it carries no readable expiry. Decoded on the device; the key goes nowhere.
+    public static func apiKeyExpiry() -> Date? {
+        apiKey().flatMap(expiry(ofKey:))
+    }
+
+    /// The `exp` claim of a JWT-shaped key, as a date, or nil if the key isn't a JWT or has no `exp`.
+    public static func expiry(ofKey key: String) -> Date? {
+        let parts = key.filter { !$0.isWhitespace }.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3 else { return nil }
+        var b64 = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        b64 += String(repeating: "=", count: (4 - b64.count % 4) % 4)
+        guard let data = Data(base64Encoded: b64),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let exp = json["exp"] as? Double else { return nil }
+        return Date(timeIntervalSince1970: exp)
+    }
+
+    /// Whether `text` is shaped like an AEMET key: three dot-separated base64url segments (a JWT), after
+    /// whitespace is stripped. A shape check only, so a stray clipboard (a URL, a sentence) is never saved.
+    public static func looksLikeKey(_ text: String) -> Bool {
+        let parts = text.filter { !$0.isWhitespace }.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 3 else { return false }
+        let allowed = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=")
+        return parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(allowed.contains) } && parts[0].count > 8
+    }
+
+    /// The portal page where a new key is requested.
+    public static let requestURL = URL(string: "https://opendata.aemet.es/")!
+
     // MARK: - Generic item access
 
     private static func save(_ value: String, account: String) -> Bool {

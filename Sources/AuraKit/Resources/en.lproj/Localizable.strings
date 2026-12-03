@@ -583,3 +583,10 @@
 "freshness.news.body"      = "Headlines are cached for 30 minutes before the feeds refresh.";
 "freshness.refresh.title"  = "Pull to refresh";
 "freshness.refresh.body"   = "Pull down to force a refresh of the place on screen. A one-minute cooldown follows: pull again within that minute and Aura reuses what is already there instead of calling AEMET again, so the source is not hammered.";
+
+"settings.key.expires"           = "Expires on %@.";
+"settings.key.expired"           = "Expired on %@.";
+"settings.key.request"           = "Request a new key";
+"settings.key.requestSteps"      = "Request it at opendata.aemet.es, confirm the link in the first email and copy the key from the second.";
+"settings.key.pasteLabel"        = "Paste the copied key";
+"settings.key.pasteInvalid"      = "The clipboard doesn’t hold an AEMET key.";

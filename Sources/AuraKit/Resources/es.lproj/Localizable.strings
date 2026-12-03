@@ -583,3 +583,10 @@
 "freshness.news.body"      = "Los titulares se guardan 30 minutos antes de refrescar las fuentes.";
 "freshness.refresh.title"  = "Tirar para actualizar";
 "freshness.refresh.body"   = "Tira hacia abajo para forzar la actualización del lugar en pantalla. Después hay un minuto de espera: si vuelves a tirar dentro de ese minuto, se reutiliza lo que ya hay y no se llama otra vez a AEMET, para no saturar la fuente.";
+
+"settings.key.expires"           = "Caduca el %@.";
+"settings.key.expired"           = "Caducó el %@.";
+"settings.key.request"           = "Pedir una clave nueva";
+"settings.key.requestSteps"      = "Pide la clave en opendata.aemet.es, confirma el enlace del primer correo y copia la clave del segundo.";
+"settings.key.pasteLabel"        = "Pegar la clave copiada";
+"settings.key.pasteInvalid"      = "El portapapeles no contiene una clave de AEMET.";
