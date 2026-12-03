@@ -1,5 +1,6 @@
 import Foundation
 import os
+import CryptoKit
 
 /// Minimal client for the AEMET OpenData API.
 ///
@@ -95,27 +96,78 @@ public struct AEMETClient: Sendable {
         }
     }
 
+    /// How the key travels. AEMET accepts a given key in only one of the two forms (verified 2026-12-03), and
+    /// which one varies by key.
+    enum KeyScheme: String, Sendable { case header, query }
+
     private func requestEnvelope(path: String) async throws -> Envelope {
         guard !apiKey.isEmpty else { throw ClientError.missingAPIKey }
         guard var comps = URLComponents(string: base + path) else { throw ClientError.invalidParameter(path) }
-        guard let url = comps.url else { throw ClientError.invalidParameter(path) }
+        guard let plainURL = comps.url else { throw ClientError.invalidParameter(path) }
+        comps.queryItems = [URLQueryItem(name: "api_key", value: apiKey)]
+        guard let queryURL = comps.url else { throw ClientError.invalidParameter(path) }
+
+        // Start with the form that worked for this key last time; a key never seen before starts with the
+        // header, which also keeps it out of URLs. The other form is tried once on a 401/403, and whichever
+        // succeeds is remembered, so a key that needs the other form costs one extra request ever, not one
+        // per call (every request counts against the per-minute budget and adds latency).
+        let first = Self.preferredScheme(for: apiKey) ?? .header
+        let second: KeyScheme = first == .header ? .query : .header
+        func attempt(_ scheme: KeyScheme) async throws -> Data {
+            scheme == .header ? try await perform(plainURL, apiKey: apiKey) : try await perform(queryURL)
+        }
         let data: Data
         do {
-            data = try await perform(url, apiKey: apiKey)
+            data = try await attempt(first)
+            Self.remember(first, for: apiKey)
         } catch ClientError.http(let code) where code == 401 || code == 403 {
-            // AEMET honours the key differently per key: some work only in the `api_key` header, older ones
-            // only as the `?api_key=` query parameter (verified 2026-12-03). Try the other form once before
-            // reporting the key as rejected. The query form is never logged (`perform` logs host + path).
-            Self.log.log("AEMET \(path, privacy: .public) rejected the header key; retrying as query parameter")
-            comps.queryItems = [URLQueryItem(name: "api_key", value: apiKey)]
-            guard let queryURL = comps.url else { throw ClientError.http(code) }
-            data = try await perform(queryURL)
+            Self.log.log("AEMET \(path, privacy: .public) rejected the \(first.rawValue, privacy: .public) key; retrying as \(second.rawValue, privacy: .public)")
+            data = try await attempt(second)        // a second rejection propagates: the key itself is bad
+            Self.remember(second, for: apiKey)
         }
         do {
             return try JSONDecoder().decode(Envelope.self, from: data)
         } catch {
             throw ClientError.decoding("envelope: \(error)")
         }
+    }
+
+    // MARK: Remembering the working form
+
+    private static let schemeLock = NSLock()
+    nonisolated(unsafe) private static var schemes: [String: KeyScheme] = [:]
+
+    /// An opaque identifier for a key (a hash prefix, never the key), so the preference is tied to that key and
+    /// resets on its own when the user saves another.
+    private static func fingerprint(_ key: String) -> String {
+        SHA256.hash(data: Data(key.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func preferredScheme(for key: String) -> KeyScheme? {
+        let fp = fingerprint(key)
+        schemeLock.lock(); defer { schemeLock.unlock() }
+        if let hit = schemes[fp] { return hit }
+        // The widget extension and the Watch are separate processes; the App Group copy spares each a retry.
+        guard let raw = SharedCache.groupDefaults?.string(forKey: "AuraKit.keyScheme.\(fp)"),
+              let scheme = KeyScheme(rawValue: raw) else { return nil }
+        schemes[fp] = scheme
+        return scheme
+    }
+
+    static func remember(_ scheme: KeyScheme, for key: String) {
+        let fp = fingerprint(key)
+        schemeLock.lock(); defer { schemeLock.unlock() }
+        guard schemes[fp] != scheme else { return }
+        schemes[fp] = scheme
+        SharedCache.groupDefaults?.set(scheme.rawValue, forKey: "AuraKit.keyScheme.\(fp)")
+    }
+
+    /// Forgets what is remembered about `key`'s form (for tests).
+    static func forgetScheme(for key: String) {
+        let fp = fingerprint(key)
+        schemeLock.lock(); defer { schemeLock.unlock() }
+        schemes[fp] = nil
+        SharedCache.groupDefaults?.removeObject(forKey: "AuraKit.keyScheme.\(fp)")
     }
 
     private func fetchData(url: URL) async throws -> Data {

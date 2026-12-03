@@ -158,7 +158,7 @@ public struct AuraForecastStack: View {
         // the hero can never disagree with the strip. See `WeatherSnapshot.resolved(at:)`.
         let snapshot = snapshot.resolved(at: now)
         return VStack(alignment: .leading, spacing: size.stackSpacing) {
-            AuraHeroCard(snapshot: snapshot, size: size, now: now)
+            AuraHeroCard(snapshot: snapshot, size: size, now: now, keyNotice: KeyNotice.current(now: now))
                 // Push the cards below the fold: on a real screen the hero fills the first viewport so the
                 // clean sky + landscape read on their own; 0 (aura-render) keeps the hero its natural height.
                 .frame(minHeight: heroFillHeight > 0 ? heroFillHeight : nil, alignment: .top)
@@ -250,9 +250,13 @@ public struct AuraHeroCard: View {
     let snapshot: WeatherSnapshot
     let size: AuraSize
     let now: Date
+    /// The key line shown under the conditions, or nil. Read once at init (one Keychain read per rebuild,
+    /// not per body pass); injectable so previews can show each state.
+    let keyNotice: String?
 
-    public init(snapshot: WeatherSnapshot, size: AuraSize, now: Date = Date()) {
-        self.snapshot = snapshot; self.size = size; self.now = now
+    public init(snapshot: WeatherSnapshot, size: AuraSize, now: Date = Date(),
+                keyNotice: String? = KeyNotice.current()) {
+        self.snapshot = snapshot; self.size = size; self.now = now; self.keyNotice = keyNotice
     }
 
     /// The Spanish time-of-day word shown after the city ("MADRID · Atardecer"). Derived from the same
@@ -314,6 +318,21 @@ public struct AuraHeroCard: View {
                 .padding(.horizontal, size == .phone ? 12 : 8)
                 .padding(.vertical, size == .phone ? 6 : 4)
                 .background(.black.opacity(0.30), in: Capsule())
+                .padding(.top, size == .phone ? 4 : 2)
+            }
+
+            // The AEMET key is expired, rejected or about to expire: say so right under the conditions (below the
+            // aviso, if there is one), where every user looks, in the aviso's small block style.
+            if let keyText = keyNotice {
+                HStack(spacing: 6) {
+                    Image(systemName: "key.fill")
+                    Text(keyText)
+                }
+                .auraFont(size.bodySize - (size == .phone ? 4 : 3), relativeTo: .title3, weight: .semibold)
+                .foregroundStyle(Palette.alert(.naranja))
+                .padding(.horizontal, size == .phone ? 12 : 8)
+                .padding(.vertical, size == .phone ? 6 : 4)
+                .background(.black.opacity(0.30), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .padding(.top, size == .phone ? 4 : 2)
             }
         }

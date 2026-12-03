@@ -766,3 +766,22 @@ for (label, when) in [("afternoon", todayAt(17, 0)), ("sunset", todayAt(20, 40))
     writeExact(appScreenASC(size: CGSize(width: 1366, height: 1024), now: when),
                name: "asc-ipad-nature-\(label)", size: CGSize(width: 1366, height: 1024), scale: 2)
 }
+
+// The hero with each key notice, over a rainy afternoon sky with an aviso, to judge how the key line sits
+// under the conditions and beside the aviso capsule.
+@MainActor
+func heroKeyNotice(_ text: String?, name: String) {
+    let when = todayAt(13, 0)
+    let snap = WeatherSnapshot.previewRain
+    write(ZStack(alignment: .topLeading) {
+        AuraSky(snapshot: snap, now: when)
+        AuraHeroCard(snapshot: snap, size: .phone, now: when, keyNotice: text)
+            .environment(\.colorScheme, .dark)
+            .padding(.top, 40)
+    }
+    .frame(width: 360, height: 420)
+    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    .fontDesign(.rounded), name: name, size: CGSize(width: 360, height: 420))
+}
+heroKeyNotice(auraString("key.notice.expiresIn", 5), name: "hero-key-expiring")
+heroKeyNotice(auraString("key.notice.expired"), name: "hero-key-expired")

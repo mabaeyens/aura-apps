@@ -591,3 +591,6 @@
 "settings.key.pasteLabel"        = "Paste the copied key";
 "settings.key.pasteInvalid"      = "The clipboard doesn’t hold an AEMET key.";
 "moon.setAgo"      = "Set %@ ago";
+"key.notice.expired"          = "Your AEMET key has expired";
+"key.notice.expiresTomorrow"   = "Your AEMET key expires tomorrow";
+"key.notice.expiresIn"         = "Your AEMET key expires in %d days";

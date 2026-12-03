@@ -37,4 +37,21 @@ final class KeyExpiryTests: XCTestCase {
         XCTAssertFalse(AuraKeychain.looksLikeKey("a.b"))
         XCTAssertFalse(AuraKeychain.looksLikeKey(""))
     }
+
+    func testKeyNoticeThresholds() {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let day: TimeInterval = 86_400
+        XCTAssertNil(KeyNotice.text(expiry: nil, rejected: false, now: now))                       // no readable expiry
+        XCTAssertNil(KeyNotice.text(expiry: now.addingTimeInterval(30 * day), rejected: false, now: now))
+        XCTAssertNil(KeyNotice.text(expiry: now.addingTimeInterval(8 * day), rejected: false, now: now))
+        XCTAssertNotNil(KeyNotice.text(expiry: now.addingTimeInterval(7 * day), rejected: false, now: now))
+        XCTAssertEqual(KeyNotice.text(expiry: now.addingTimeInterval(day / 2), rejected: false, now: now),
+                       auraString("key.notice.expiresTomorrow"))
+        XCTAssertEqual(KeyNotice.text(expiry: now.addingTimeInterval(-60), rejected: false, now: now),
+                       auraString("key.notice.expired"))
+        // AEMET rejecting the key counts as expired even when the date says otherwise.
+        XCTAssertEqual(KeyNotice.text(expiry: now.addingTimeInterval(60 * day), rejected: true, now: now),
+                       auraString("key.notice.expired"))
+        XCTAssertEqual(KeyNotice.text(expiry: nil, rejected: true, now: now), auraString("key.notice.expired"))
+    }
 }

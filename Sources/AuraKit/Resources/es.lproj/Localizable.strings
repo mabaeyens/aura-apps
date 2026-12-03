@@ -591,3 +591,6 @@
 "settings.key.pasteLabel"        = "Pegar la clave copiada";
 "settings.key.pasteInvalid"      = "El portapapeles no contiene una clave de AEMET.";
 "moon.setAgo"      = "Puesta hace %@";
+"key.notice.expired"          = "Tu clave de AEMET ha caducado";
+"key.notice.expiresTomorrow"   = "Tu clave de AEMET caduca mañana";
+"key.notice.expiresIn"         = "Tu clave de AEMET caduca en %d días";
