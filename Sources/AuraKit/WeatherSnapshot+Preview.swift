@@ -88,7 +88,7 @@ public extension WeatherSnapshot {
             observedMetrics: [.temperature, .wind, .humidity],
             // Current-hour stamp so the observation card clears its display freshness gate in previews.
             observedAt: cal.date(bySettingHour: startHour, minute: 0, second: 0, of: base),
-            currentSky: "24", currentSkyText: "Muy nuboso con lluvia escasa",
+            currentSky: "46", currentSkyText: "Cubierto con lluvia escasa",
             currentHumidity: 58, currentPrecipProb: 75,
             windSpeed: 19, windDirection: .so, windGust: 34,
             airQuality: nil,
