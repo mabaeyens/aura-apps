@@ -19,6 +19,10 @@ public struct LunarPosition {
     public let illumination: Double
     /// True while the Moon is east of the Sun (the lit limb growing).
     public let waxing: Bool
+    /// The Sun's right ascension and declination, in degrees (low precision, on the ecliptic). Used to point
+    /// the Moon's lit limb at the Sun, as it really sits in the sky.
+    public let sunRightAscension: Double
+    public let sunDeclination: Double
 
     // Degree-based trig helpers.
     private static func rev(_ x: Double) -> Double { let r = x.truncatingRemainder(dividingBy: 360); return r < 0 ? r + 360 : r }
@@ -110,6 +114,13 @@ public struct LunarPosition {
         self.parallax = Self.asind(1 / r)            // horizontal parallax
         self.sunMeanLongitude = Ls
 
+        // --- The Sun's equatorial position (on the ecliptic), to orient the lit limb. ---
+        let xsun = cosd(lonSun)
+        let ysun = sind(lonSun) * cosd(ecl)
+        let zsun = sind(lonSun) * sind(ecl)
+        self.sunRightAscension = rev(Self.atan2d(ysun, xsun))
+        self.sunDeclination = Self.atan2d(zsun, sqrt(xsun * xsun + ysun * ysun))
+
         // --- Illuminated fraction, from the true elongation (Sun on the ecliptic, lat ≈ 0). ---
         let elong = Self.acosd(cosd(lon - lonSun) * cosd(lat))
         self.illumination = (1 - cosd(elong)) / 2
@@ -117,17 +128,49 @@ public struct LunarPosition {
         self.waxing = rev(lon - lonSun) < 180
     }
 
-    /// Geocentric altitude of the Moon's centre, in degrees, seen from (`latitude`, `longitude`) — used to
-    /// find the horizon crossings. Longitude is east-positive.
-    func altitude(latitude: Double, longitude: Double, at date: Date) -> Double {
-        let sind = Self.sind, cosd = Self.cosd
+    /// Local hour angle (degrees, west-positive) of a body with right ascension `ra`, for an east-positive
+    /// longitude at `date`.
+    private func hourAngle(ra: Double, longitude: Double, at date: Date) -> Double {
         let utHours = (date.timeIntervalSince1970.truncatingRemainder(dividingBy: 86_400)) / 3_600
         let ut = utHours < 0 ? utHours + 24 : utHours
         let gmst0 = (sunMeanLongitude + 180) / 15          // sidereal time at Greenwich 0h, in hours
         let lst = gmst0 + ut + longitude / 15               // local sidereal time, hours
-        let ha = Self.rev(lst * 15 - rightAscension)        // hour angle, degrees
+        return Self.rev(lst * 15 - ra)
+    }
+
+    /// Geocentric altitude of the Moon's centre, in degrees, seen from (`latitude`, `longitude`) — used to
+    /// find the horizon crossings. Longitude is east-positive.
+    func altitude(latitude: Double, longitude: Double, at date: Date) -> Double {
+        let sind = Self.sind, cosd = Self.cosd
+        let ha = hourAngle(ra: rightAscension, longitude: longitude, at: date)
         return Self.asind(sind(latitude) * sind(declination)
                           + cosd(latitude) * cosd(declination) * cosd(ha))
+    }
+
+    /// Altitude and azimuth (degrees) of a body at (`ra`, `dec`). Azimuth is measured from the south,
+    /// positive toward the west — so, for an observer facing south, it increases left→right on screen
+    /// (east on the left, west on the right), matching how Aura draws the sky.
+    private func horizontal(ra: Double, dec: Double, latitude: Double, longitude: Double,
+                            at date: Date) -> (alt: Double, az: Double) {
+        let sind = Self.sind, cosd = Self.cosd
+        let ha = hourAngle(ra: ra, longitude: longitude, at: date)
+        let alt = Self.asind(sind(latitude) * sind(dec) + cosd(latitude) * cosd(dec) * cosd(ha))
+        let az = Self.atan2d(sind(ha), cosd(ha) * sind(latitude) - Foundation.tan(dec * .pi / 180) * cosd(latitude))
+        return (alt, az)
+    }
+
+    /// The direction of the Moon's lit limb on a south-facing sky, in degrees counter-clockwise from screen
+    /// right (0 = lit side faces right, 90 = up, ±180 = left, −90 = down). It points at the Sun, so an
+    /// evening crescent after sunset has its horns up and lit side low and right, a pre-dawn waning crescent
+    /// low and left — the tilt a real crescent shows, not the flat left/right of a phase chart.
+    public func brightLimbAngle(latitude: Double, longitude: Double, at date: Date) -> Double {
+        let moon = horizontal(ra: rightAscension, dec: declination, latitude: latitude, longitude: longitude, at: date)
+        let sun = horizontal(ra: sunRightAscension, dec: sunDeclination, latitude: latitude, longitude: longitude, at: date)
+        var dAz = sun.az - moon.az
+        if dAz > 180 { dAz -= 360 } else if dAz < -180 { dAz += 360 }
+        let dx = dAz * Self.cosd(moon.alt)           // screen right = west
+        let dy = sun.alt - moon.alt                   // screen up
+        return Self.atan2d(dy, dx)
     }
 }
 
@@ -138,6 +181,10 @@ public struct LunarPosition {
 public struct LunarTimes {
     public let moonrise: Date?
     public let moonset: Date?
+    /// The most recent rise and set at or before `now`, whatever the Moon is doing now. When the Moon has
+    /// already set tonight these are the appearance that just ended — what the strip draws as a finished path.
+    public let previousMoonrise: Date?
+    public let previousMoonset: Date?
 
     public init(date now: Date, latitude: Double, longitude: Double) {
         // The Moon's rise/set target altitude folds in its parallax, semidiameter and refraction (Meeus):
@@ -167,6 +214,10 @@ public struct LunarTimes {
             prev = t; prevDiff = diff; _ = pos
         }
 
+        let lastSet = sets.last { $0 <= now }
+        self.previousMoonset = lastSet
+        self.previousMoonrise = rises.last { $0 <= (lastSet ?? now) }
+
         // Is the Moon up right now? Pick the coherent rise/set pair around `now`.
         let posNow = LunarPosition(date: now)
         let up = posNow.altitude(latitude: latitude, longitude: longitude, at: now) - target(posNow) >= 0
@@ -180,8 +231,55 @@ public struct LunarTimes {
         }
     }
 
+    // The scan is ~650 position evaluations; the sky redraws for the same minute and place many times, so
+    // keep the last few solutions (bucketed to 5 minutes and ~1 km).
+    private static let cacheLock = NSLock()
+    nonisolated(unsafe) private static var cache: [String: LunarTimes] = [:]
+
+    /// `init`, memoised per 5-minute bucket and place. Rise/set move by seconds across a bucket, which the
+    /// display (to the minute) can't tell apart from a fresh solve.
+    public static func cached(date now: Date, latitude: Double, longitude: Double) -> LunarTimes {
+        let key = "\(Int(now.timeIntervalSince1970 / 300))|\(Int(latitude * 100))|\(Int(longitude * 100))"
+        cacheLock.lock()
+        if let hit = cache[key] { cacheLock.unlock(); return hit }
+        cacheLock.unlock()
+        let solved = LunarTimes(date: now, latitude: latitude, longitude: longitude)
+        cacheLock.lock()
+        if cache.count > 8 { cache.removeAll() }
+        cache[key] = solved
+        cacheLock.unlock()
+        return solved
+    }
+
     private static func interp(_ t0: Date, _ d0: Double, _ t1: Date, _ d1: Double) -> Date {
         let f = d0 / (d0 - d1)                             // where diff hits zero between the samples
         return t0.addingTimeInterval(t1.timeIntervalSince(t0) * f)
+    }
+}
+
+/// What the Moon looks like from a place at an instant, for drawing it: whether it is up, how far along its
+/// own rise→set path it is, its true phase and the tilt of its lit limb. The single source for the hero sky.
+public struct MoonSkyState {
+    public let isUp: Bool
+    /// 0 at moonrise → 1 at moonset while up; 0 otherwise.
+    public let fraction: Double
+    public let illumination: Double
+    public let waxing: Bool
+    /// Lit-limb direction, degrees counter-clockwise from screen right (see `LunarPosition.brightLimbAngle`).
+    public let limbAngle: Double
+
+    public init(at date: Date, latitude: Double, longitude: Double) {
+        let pos = LunarPosition(date: date)
+        let times = LunarTimes.cached(date: date, latitude: latitude, longitude: longitude)
+        if let r = times.moonrise, let s = times.moonset, r <= date, s > date, s > r {
+            isUp = true
+            fraction = min(max(date.timeIntervalSince(r) / s.timeIntervalSince(r), 0), 1)
+        } else {
+            isUp = false
+            fraction = 0
+        }
+        illumination = pos.illumination
+        waxing = pos.waxing
+        limbAngle = pos.brightLimbAngle(latitude: latitude, longitude: longitude, at: date)
     }
 }

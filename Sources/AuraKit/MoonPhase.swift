@@ -85,11 +85,19 @@ public struct PhasedMoonDisc: View {
     public let radius: CGFloat
     /// Optional tint for the lit limb (a night sky reads it faintly cool). Defaults to a neutral near-white.
     public var litColor: Color
+    /// Where the lit limb points, in degrees counter-clockwise from screen right (see
+    /// `LunarPosition.brightLimbAngle`). When set, the disc is turned to face the Sun like the real Moon and
+    /// `waxing` no longer mirrors it; nil keeps the flat phase-chart look (right when waxing, left waning).
+    public var limbAngle: Double?
+    /// How visible the unlit body is, 0…1. The strip's marker keeps it at 1 so a new moon is still a dot;
+    /// the hero lowers it, since earthshine only shows on a thin crescent and a real new moon is invisible.
+    public var earthshine: Double
 
     public init(illumination: Double, waxing: Bool, radius: CGFloat,
-                litColor: Color = Color(white: 0.96)) {
+                litColor: Color = Color(white: 0.96), limbAngle: Double? = nil, earthshine: Double = 1) {
         self.illumination = illumination; self.waxing = waxing
         self.radius = radius; self.litColor = litColor
+        self.limbAngle = limbAngle; self.earthshine = earthshine
     }
 
     public var body: some View {
@@ -101,8 +109,8 @@ public struct PhasedMoonDisc: View {
             // The dark body — earthshine, a neutral grey (kept close to the real ashen tone), so a new moon
             // is a visible-but-unlit disc.
             let body = Path(ellipseIn: CGRect(x: c.x - R, y: c.y - R, width: 2 * R, height: 2 * R))
-            ctx.fill(body, with: .color(Color(white: 0.16)))
-            ctx.stroke(body, with: .color(Color(white: 0.45).opacity(0.4)),
+            ctx.fill(body, with: .color(Color(white: 0.16).opacity(earthshine)))
+            ctx.stroke(body, with: .color(Color(white: 0.45).opacity(0.4 * earthshine)),
                        lineWidth: max(0.5, R * 0.02))
 
             // The lit region: down the terminator, up the outer limb, closed.
@@ -124,6 +132,7 @@ public struct PhasedMoonDisc: View {
             ctx.fill(lit, with: .color(litColor))
         }
         .frame(width: radius * 3, height: radius * 3)
-        .scaleEffect(x: waxing ? 1 : -1, y: 1)   // mirror the lit limb for the waning half
+        .scaleEffect(x: limbAngle == nil && !waxing ? -1 : 1, y: 1)   // mirror the lit limb for the waning half
+        .rotationEffect(.degrees(-(limbAngle ?? 0)))                   // or turn it to face the Sun
     }
 }

@@ -590,3 +590,4 @@
 "settings.key.requestSteps"      = "Request it at opendata.aemet.es, confirm the link in the first email and copy the key from the second.";
 "settings.key.pasteLabel"        = "Paste the copied key";
 "settings.key.pasteInvalid"      = "The clipboard doesn’t hold an AEMET key.";
+"moon.setAgo"      = "Set %@ ago";

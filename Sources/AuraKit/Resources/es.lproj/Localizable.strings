@@ -590,3 +590,4 @@
 "settings.key.requestSteps"      = "Pide la clave en opendata.aemet.es, confirma el enlace del primer correo y copia la clave del segundo.";
 "settings.key.pasteLabel"        = "Pegar la clave copiada";
 "settings.key.pasteInvalid"      = "El portapapeles no contiene una clave de AEMET.";
+"moon.setAgo"      = "Puesta hace %@";

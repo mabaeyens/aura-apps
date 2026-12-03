@@ -900,37 +900,61 @@ public struct AuraMoonArcCard: View {
     // scan is ~650 position evaluations, too heavy to repeat across the several body-side accesses below.
     private let moonrise: Date?
     private let moonset: Date?
+    private let previousRise: Date?
+    private let previousSet: Date?
     private let illumination: Double
     private let waxing: Bool
 
     public init(snapshot: WeatherSnapshot, size: AuraSize, now: Date = Date()) {
         self.snapshot = snapshot; self.size = size; self.now = now
         if let lat = snapshot.latitude, let lon = snapshot.longitude {
-            let times = LunarTimes(date: now, latitude: lat, longitude: lon)
+            let times = LunarTimes.cached(date: now, latitude: lat, longitude: lon)
             self.moonrise = times.moonrise
             self.moonset = times.moonset
+            self.previousRise = times.previousMoonrise
+            self.previousSet = times.previousMoonset
         } else {
             self.moonrise = nil; self.moonset = nil
+            self.previousRise = nil; self.previousSet = nil
         }
         let pos = LunarPosition(date: now)
         self.illumination = pos.illumination
         self.waxing = pos.waxing
     }
 
-    private var hasTimes: Bool { moonrise != nil && moonset != nil }
-    private func clamp(_ v: CGFloat) -> CGFloat { min(max(v, 0), 1) }
+    /// Where the moon is in its cycle of appearances: above the horizon, already set (its path is behind it),
+    /// or yet to rise.
+    private enum Stage { case up, set, notYetRisen }
 
-    /// Is the moon above the horizon right now? `LunarTimes` reports a past salida and a future puesta only
-    /// while the moon is up; when it is down both times sit in the future (the next appearance).
-    private var isUp: Bool {
-        guard let r = moonrise, let s = moonset else { return false }
-        return r <= now && s > now
+    private var stage: Stage {
+        if let r = moonrise, let s = moonset, r <= now, s > now { return .up }
+        // Down: whichever event is nearer decides. A moon that set an hour ago reads as "set", one that
+        // rises in an hour as "about to rise"; the finished path is drawn only when the set is the nearer.
+        if let ps = previousSet, previousRise != nil {
+            let sinceSet = now.timeIntervalSince(ps)
+            let untilRise = moonrise.map { $0.timeIntervalSince(now) } ?? .infinity
+            if sinceSet < untilRise { return .set }
+        }
+        return .notYetRisen
     }
 
-    /// 0 at salida → 1 at puesta while the moon is up; rests at 0 (the eastern horizon) when it is down.
+    /// The rise and set the strip labels: the live appearance, or the one that just ended once the moon has set.
+    private var shownRise: Date? { stage == .set ? previousRise : moonrise }
+    private var shownSet: Date? { stage == .set ? previousSet : moonset }
+
+    private var hasTimes: Bool { shownRise != nil && shownSet != nil }
+    private func clamp(_ v: CGFloat) -> CGFloat { min(max(v, 0), 1) }
+
+    /// 0 at salida → 1 at puesta while the moon is up; 1 once it has set (the whole path travelled); 0 while
+    /// it waits to rise (resting on the eastern horizon).
     private var fraction: CGFloat {
-        guard isUp, let r = moonrise, let s = moonset, s > r else { return 0 }
-        return clamp(CGFloat(now.timeIntervalSince(r) / s.timeIntervalSince(r)))
+        switch stage {
+        case .up:
+            guard let r = moonrise, let s = moonset, s > r else { return 0 }
+            return clamp(CGFloat(now.timeIntervalSince(r) / s.timeIntervalSince(r)))
+        case .set: return 1
+        case .notYetRisen: return 0
+        }
     }
 
     public var body: some View {
@@ -961,10 +985,10 @@ public struct AuraMoonArcCard: View {
                 // Salida on the left (moonrise, east), puesta on the right (moonset, west).
                 HStack(alignment: .top) {
                     CelestialArcEnd(size: size, icon: "arrow.up", iconColor: Palette.tempBlue,
-                                    label: auraString("moon.rise"), time: moonrise)
+                                    label: auraString("moon.rise"), time: shownRise)
                     Spacer()
                     CelestialArcEnd(size: size, icon: "arrow.down", iconColor: Palette.tempBlue,
-                                    label: auraString("moon.set"), time: moonset, trailing: true)
+                                    label: auraString("moon.set"), time: shownSet, trailing: true)
                 }
             },
             readout: readout,
@@ -975,18 +999,39 @@ public struct AuraMoonArcCard: View {
 
     /// Spoken summary for VoiceOver: the moon's salida, its puesta and the centre readout.
     private var a11yValue: String {
-        guard let r = moonrise, let s = moonset else { return auraString("moon.unavailable") }
+        guard let r = shownRise, let s = shownSet else { return auraString("moon.unavailable") }
         let line = readout
         return auraString("moon.risesSets", hhmm(r), hhmm(s)) + (line.isEmpty ? "" : " \(line).")
     }
 
-    /// Centre line: the countdown to the moon's next event — its puesta while it is up, otherwise its salida.
+    /// The next sunrise after `now`: the snapshot's orto re-dated onto today's date (see `AuraSunPath.onSameDay`),
+    /// or tomorrow's if today's has passed. Nil when the snapshot carries no sun times.
+    private var nextSunrise: Date? {
+        guard let sr = snapshot.sunrise else { return nil }
+        let today = AuraSunPath.onSameDay(as: now, sr)
+        return today > now ? today : today.addingTimeInterval(86_400)
+    }
+
+    /// Centre line: the moon's puesta countdown while it is up; once it has set, the time to the next sunrise
+    /// (falling back to "Puesta hace …" without sun times); otherwise the countdown to its salida.
     private var readout: String {
-        if isUp, let s = moonset, let until = CelestialArc.compact(from: now, to: s) {
-            return auraString("moon.setsIn", until)
-        }
-        if !isUp, let r = moonrise, let until = CelestialArc.compact(from: now, to: r) {
-            return auraString("moon.risesIn", until)
+        switch stage {
+        case .up:
+            if let s = moonset, let until = CelestialArc.compact(from: now, to: s) {
+                return auraString("moon.setsIn", until)
+            }
+        case .set:
+            // The moon's path is behind it, so the useful number is how long until the sky lightens.
+            if let sunrise = nextSunrise, let until = CelestialArc.compact(from: now, to: sunrise) {
+                return auraString("sun.sunriseIn", until)
+            }
+            if let s = previousSet, let ago = CelestialArc.compact(from: s, to: now) {
+                return auraString("moon.setAgo", ago)
+            }
+        case .notYetRisen:
+            if let r = moonrise, let until = CelestialArc.compact(from: now, to: r) {
+                return auraString("moon.risesIn", until)
+            }
         }
         return ""
     }

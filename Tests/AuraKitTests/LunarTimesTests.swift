@@ -77,4 +77,38 @@ final class LunarTimesTests: XCTestCase {
             XCTFail("expected a current appearance's rise and set")
         }
     }
+
+    func testPreviousSetAfterMoonHasSet() {
+        // 06:00 UTC on 24 Aug: the Moon (rose 16:34 UTC the day before) has set at about 02:30 UTC. Down now, so
+        // the live appearance is the *next* one, and the one that just ended is reported as previous.
+        let now = utc(2026, 8, 24, 6, 0)
+        let t = LunarTimes(date: now, latitude: madridLat, longitude: madridLon)
+        guard let prevSet = t.previousMoonset, let prevRise = t.previousMoonrise, let nextRise = t.moonrise else {
+            return XCTFail("expected a previous rise/set and a next rise")
+        }
+        XCTAssertLessThan(prevSet, now)
+        XCTAssertLessThan(prevRise, prevSet)
+        XCTAssertGreaterThan(nextRise, now)
+    }
+
+    func testSkyStateFractionAndVisibility() {
+        let up = MoonSkyState(at: utc(2026, 8, 23, 22, 0), latitude: madridLat, longitude: madridLon)
+        XCTAssertTrue(up.isUp)
+        XCTAssertGreaterThan(up.fraction, 0)
+        XCTAssertLessThan(up.fraction, 1)
+        let down = MoonSkyState(at: utc(2026, 8, 24, 6, 0), latitude: madridLat, longitude: madridLon)
+        XCTAssertFalse(down.isUp)
+    }
+
+    func testLitLimbFacesTheSun() {
+        // Waxing Moon in the evening, Sun below the western horizon: the lit side faces right (west).
+        let eve = LunarPosition(date: utc(2026, 8, 23, 20, 30))
+        let evening = eve.brightLimbAngle(latitude: madridLat, longitude: madridLon, at: utc(2026, 8, 23, 20, 30))
+        XCTAssertGreaterThan(cos(evening * .pi / 180), 0)
+        // Waning Moon before dawn, Sun below the eastern horizon: the lit side faces left (east).
+        let mornDate = utc(2026, 9, 7, 4, 0)
+        let morn = LunarPosition(date: mornDate)
+        let morning = morn.brightLimbAngle(latitude: madridLat, longitude: madridLon, at: mornDate)
+        XCTAssertLessThan(cos(morning * .pi / 180), 0)
+    }
 }

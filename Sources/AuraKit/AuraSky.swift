@@ -34,6 +34,17 @@ public struct AuraSunPath: Sendable {
                              second: hms.second ?? 0, of: now) ?? time
     }
 
+    public init(point: UnitPoint, isNight: Bool, altitude: Double) {
+        self.point = point; self.isNight = isNight; self.altitude = altitude
+    }
+
+    /// The Moon's own path across the night sky: x runs from its rise (east, left) to its set (west, right)
+    /// as `fraction` goes 0 → 1, on the same shallow arc the night uses.
+    public static func moon(fraction f: Double) -> AuraSunPath {
+        let alt = sin(min(max(f, 0), 1) * .pi)
+        return AuraSunPath(point: UnitPoint(x: f, y: 0.60 - alt * 0.40), isNight: true, altitude: alt)
+    }
+
     public init(now: Date, sunrise: Date?, sunset: Date?) {
         guard let sr0 = sunrise, let ss0 = sunset else {
             // No sun times (polar edge case / missing data): a neutral high-noon sky.
@@ -118,7 +129,15 @@ public struct AuraSky: View {
     }
 
     public var body: some View {
-        let path = AuraSunPath(now: now, sunrise: snapshot?.sunrise, sunset: snapshot?.sunset)
+        let sunPath = AuraSunPath(now: now, sunrise: snapshot?.sunrise, sunset: snapshot?.sunset)
+        // After dark, the moon is drawn where it really is: along its own rise→set path, and not at all
+        // while it is below the horizon. (By day only the sun is drawn.) Without coordinates the night
+        // falls back to the sun's night span with an always-present moon.
+        let lunar: MoonSkyState? = {
+            guard sunPath.isNight, let lat = snapshot?.latitude, let lon = snapshot?.longitude else { return nil }
+            return MoonSkyState(at: now, latitude: lat, longitude: lon)
+        }()
+        let path = (lunar?.isUp == true) ? AuraSunPath.moon(fraction: lunar!.fraction) : sunPath
         let (category, _) = Palette.sky(forCode: snapshot?.currentSky)
         let veil = Self.veil(category)                     // how much cloud dulls the light, 0…1
         let hidesDisc = Self.hidesDisc(category)           // heavy skies show glow but no defined disc
@@ -130,12 +149,15 @@ public struct AuraSky: View {
         // washes some stars out. Only meaningful at night; illumination pinned to 0 by day so the sun
         // path is untouched.
         let moonFraction = MoonPhaseMath.fraction(for: now)
+        // True phase and lit-limb tilt when the place is known; the mean-cycle phase otherwise.
+        let trueIllum = lunar?.illumination ?? MoonPhaseMath.illumination(fraction: moonFraction)
         // The night arc is a stand-in for the moon's path, so it would draw a moon even while the real one
         // is below the horizon (e.g. 07:00 with moonset at 00:19). When the location is known, check the
         // true altitude and drop the disc, its glow and the star wash entirely while the moon is down.
-        let moonVisible = !path.isNight || Self.moonIsUp(at: now, snapshot: snapshot)
-        let moonIllum = path.isNight && moonVisible ? MoonPhaseMath.illumination(fraction: moonFraction) : 0
-        let moonWaxing = MoonPhaseMath.waxing(fraction: moonFraction)
+        let moonVisible = !sunPath.isNight || (lunar?.isUp ?? Self.moonIsUp(at: now, snapshot: snapshot))
+        let moonIllum = path.isNight && moonVisible ? trueIllum : 0
+        let moonWaxing = lunar?.waxing ?? MoonPhaseMath.waxing(fraction: moonFraction)
+        let moonLimbAngle = lunar?.limbAngle
 
         GeometryReader { geo in
             let size = geo.size
@@ -200,7 +222,7 @@ public struct AuraSky: View {
                 // 3.5 — the light source itself: the defined sun/moon disc and its corona (see `lightDisc`).
                 lightDisc(discR: discR, occlusion: veil, hidesDisc: hidesDisc || !moonVisible, path: path,
                           glow: sun, discPoint: discPoint, size: size,
-                          moonIllum: moonIllum, moonWaxing: moonWaxing)
+                          moonIllum: moonIllum, moonWaxing: moonWaxing, moonLimbAngle: moonLimbAngle)
 
                 // 4 — stars, night only. Skipped over an image (the art carries its own).
                 if heroImage == nil, path.isNight {
@@ -250,13 +272,15 @@ public struct AuraSky: View {
     @ViewBuilder
     private func lightDisc(discR: CGFloat, occlusion: Double, hidesDisc: Bool, path: AuraSunPath,
                            glow: Color, discPoint: UnitPoint, size: CGSize,
-                           moonIllum: Double, moonWaxing: Bool) -> some View {
+                           moonIllum: Double, moonWaxing: Bool, moonLimbAngle: Double?) -> some View {
         let occludedR = discR * (1 - occlusion * 0.35)          // smaller under cloud, full when clear
         // The moon reads as reflected moonlight, not a second sun: markedly dimmer than the day disc and
         // drawn with a soft base blur even on the clearest night, so its edge stays a gentle pale coin.
         let discAlpha = (path.isNight ? 0.62 : 1.0) * (1 - occlusion * 0.85)
-        let discBlur = discR * ((path.isNight ? 0.08 : 0.05) + occlusion * 0.9)  // sharp when clear, swollen under cloud; a touch soft for the moon so the crescent still reads
-        if discAlpha > 0.02 && !hidesDisc {
+        let discBlur = discR * ((path.isNight ? 0.035 : 0.05) + occlusion * 0.9)  // sharp when clear, swollen under cloud; a touch soft for the moon so the crescent still reads
+        // A new moon is not there to see: below ~1.5% lit it is lost in the sky's own glow, so draw nothing.
+        let invisibleNewMoon = path.isNight && moonIllum < 0.015
+        if discAlpha > 0.02 && !hidesDisc && !invisibleNewMoon {
             let disc = Self.discColors(isNight: path.isNight, altitude: path.altitude, glow: glow)
             let centre = CGPoint(x: discPoint.x * size.width, y: discPoint.y * size.height)
             // Corona — a wide soft halo around the disc; fades and tightens as the disc is occluded. At
@@ -280,8 +304,11 @@ public struct AuraSky: View {
                 // The moon — drawn at its real phase for tonight: an ashen earthshine body always present
                 // (so a new moon is a faint disc, not nothing) with the lit limb painted on top, waxing lit
                 // on the right. A faint cool white reads against the night sky.
+                // Earthshine (the unlit body) shows only on a thin crescent and fades out as the phase grows.
                 PhasedMoonDisc(illumination: moonIllum, waxing: moonWaxing, radius: occludedR,
-                               litColor: Color(red: 0.94, green: 0.96, blue: 1.0))
+                               litColor: Color(red: 0.94, green: 0.96, blue: 1.0),
+                               limbAngle: moonLimbAngle,
+                               earthshine: max(0.18, (1 - moonIllum / 0.25) * 0.55))
                     .opacity(discAlpha)
                     .blur(radius: discBlur)
                     .position(centre)

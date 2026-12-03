@@ -551,9 +551,14 @@ write(sheetPreview(AuraMoonSheet(snapshot: moonSnap, now: utcDate(2026, 8, 23, 2
 // rises ~16:34 UTC and sets ~01:27 UTC, so 22:00 UTC catches it up (partway along the arc, waxing gibbous),
 // and 06:00 UTC the next morning catches it down (already set, resting at the eastern horizon, "Sale en …").
 func moonArcPreview(_ when: Date) -> some View {
-    ZStack {
-        AuraSky(snapshot: moonSnap, now: when)
-        AuraMoonArcCard(snapshot: moonSnap, size: .phone, now: when)
+    let sun = SolarTimes(date: when, latitude: 40.4168, longitude: -3.7038)
+    let snap = WeatherSnapshot(ine: "28079", localidad: "Madrid", provincia: "Madrid",
+                               tempMin: nil, tempMax: nil, humedadMax: nil,
+                               currentSky: "11", sunrise: sun.sunrise, sunset: sun.sunset,
+                               latitude: 40.4168, longitude: -3.7038, updated: when)
+    return ZStack {
+        AuraSky(snapshot: snap, now: when)
+        AuraMoonArcCard(snapshot: snap, size: .phone, now: when)
             .environment(\.colorScheme, .dark)
             .padding(16)
     }
@@ -563,6 +568,29 @@ func moonArcPreview(_ when: Date) -> some View {
 }
 write(moonArcPreview(utcDate(2026, 8, 23, 22, 0)), name: "moon-arc-up", size: CGSize(width: 320, height: 300))
 write(moonArcPreview(utcDate(2026, 8, 24, 6, 0)), name: "moon-arc-down", size: CGSize(width: 320, height: 300))
+
+// The strip once the moon has already set (the path finished, "Puesta hace …"), and while it is yet to rise.
+write(moonArcPreview(utcDate(2026, 8, 24, 3, 30)), name: "moon-arc-set", size: CGSize(width: 320, height: 300))
+write(moonArcPreview(utcDate(2026, 9, 5, 22, 30)), name: "moon-arc-notyet", size: CGSize(width: 320, height: 300))
+
+// The hero at the instant of the iPad screenshot that prompted this work (Madrid, Sat 7 Nov 2026 07:10 local,
+// a waning crescent just risen in the east): the moon must sit low on the left, not at the far right, with
+// the lit limb turned toward the Sun below the eastern horizon. Plus a waxing evening crescent.
+@MainActor
+func moonHero(_ when: Date, name: String) {
+    let sun = SolarTimes(date: when, latitude: 40.4168, longitude: -3.7038)
+    let snap = WeatherSnapshot(ine: "28079", localidad: "Madrid", provincia: "Madrid",
+                               tempMin: nil, tempMax: nil, humedadMax: nil,
+                               currentSky: "11", sunrise: sun.sunrise, sunset: sun.sunset,
+                               latitude: 40.4168, longitude: -3.7038, updated: when)
+    write(AuraSky(snapshot: snap, now: when).frame(width: 320, height: 300)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)),
+          name: name, size: CGSize(width: 320, height: 300))
+}
+moonHero(utcDate(2026, 11, 7, 6, 10), name: "moon-hero-screenshot")
+moonHero(utcDate(2026, 11, 7, 6, 55), name: "moon-hero-dawn")
+moonHero(utcDate(2026, 8, 23, 20, 30), name: "moon-hero-evening")
+moonHero(utcDate(2026, 8, 24, 3, 30), name: "moon-hero-set")
 
 // The sky ALONE (no cards) at the four times of day, so the sun/moon disc and its travel east→west can
 // be judged without the frosted stack covering it. Phone aspect.
