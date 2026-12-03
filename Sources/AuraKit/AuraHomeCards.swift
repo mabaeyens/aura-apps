@@ -166,7 +166,9 @@ private struct HomeHourColumn: View {
             ConditionGlyph(sky: hour.sky, isNight: (hour.sky ?? "").hasSuffix("n"),
                            slot: large ? 20 : 15)
             Text(HomeFormat.temp(hour.temp))
-                .font(large ? .body : .caption2).fontWeight(.semibold).skyText()
+                .font(large ? .body : .caption2).fontWeight(.semibold)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .skyText()
         }
         .frame(maxWidth: .infinity)
     }
@@ -435,6 +437,9 @@ public struct AuraHomeMedium: View {
         self.now = now
     }
 
+    /// Four equal columns of 36 pt: wide enough for "14°" and a two-digit hour at caption size.
+    private static let stripWidth: CGFloat = 4 * 36
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HomeLocationRow(snapshot: snapshot, now: now)
@@ -445,11 +450,15 @@ public struct AuraHomeMedium: View {
                                    tempFont: .system(size: 34, weight: .semibold, design: .rounded),
                                    glyphFont: .title3,
                                    conditionLineLimit: 2)
-                    .layoutPriority(1)
-                // Four hours, not five: a fifth column crowds the strip on the medium width. Pinned to
-                // the top (not centred) so the temperature row rides up level with the hero and doesn't
-                // sit down over the condition line beside it.
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                // Four hours, not five: a fifth column crowds the strip on the medium width. The strip has a
+                // fixed width (four equal columns), so the hours sit at the same horizontal spacing whatever
+                // the condition text says; the left block takes what is left and wraps a long phrase onto
+                // its second line instead of squeezing the strip. Pinned to the top (not centred) so the
+                // temperature row rides up level with the hero.
                 HomeHourStrip(snapshot: snapshot, count: 4)
+                    .frame(width: Self.stripWidth)
+                    .layoutPriority(1)
             }
             .frame(maxHeight: .infinity)
             AuraStalenessNote(snapshot: snapshot, now: now)
