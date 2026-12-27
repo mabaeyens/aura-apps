@@ -1,22 +1,21 @@
 # Aura Privacy Policy
 
-_Last updated: 2026-11-28_
+_Last updated: 27 December 2026_
 
 Aura is a personal weather app for Spain. This policy is short because Aura collects almost
 nothing, and none of it reaches me.
 
-## The short version
-
 - No account. No sign-up. No tracking. No analytics. No ads.
-- No servers of mine. Aura talks only to Spain's official public data services and to one
-  open-data source for the UV index. It never phones home to me, because there is no
-  "Aura cloud".
-- Your location is matched to your municipality entirely on your device. Only that
-  municipality's public code (never your actual position) is sent to the official services
-  to fetch its forecast. It is never linked to your identity, because there is no identity:
-  Aura has no accounts.
+- No servers of mine. For the weather, Aura talks to Spain's official public data services
+  and to public open-data sources. The news card also reads feeds from four publishers. It
+  never phones home to me, because there is no “Aura cloud”.
+- On iPhone, iPad and Android, your location is matched to your municipality entirely on
+  your device. Only that municipality's public code and centre point (never your actual
+  position) leave it. It is never linked to your identity, because Aura has no accounts. The
+  Pebble faces work differently.
 - It's open source, so you can check every word of this for yourself:
-  <https://github.com/mabaeyens/aura-apps>
+  [aura-apps](https://github.com/mabaeyens/aura-apps) (iPhone, iPad, Apple Watch) and
+  [aura-android](https://github.com/mabaeyens/aura-android).
 
 ## What data Aura collects
 
@@ -25,42 +24,109 @@ don't receive, store, or sell any of your data. I couldn't if I wanted to.
 
 ## Your location
 
-If you grant location access ("While Using the App"), Aura takes a rough, kilometre-level fix
-and, on your device, matches it to the nearest Spanish municipality from a list bundled in the
-app, the same list you can pick from by hand. Only public identifiers then leave your device:
-that municipality's official code (its INE code) is sent to AEMET, the code of the nearest
-air-quality station to MITECO, and that municipality's centroid coordinates to Open-Meteo for
-the hourly UV index, to fetch the forecast, the air reading, and the UV. Your actual
-coordinates never leave your device, the request carries no name, account, or device
-identifier that ties it to you, and Aura keeps no history of where you've been.
+If you grant location access (“While Using the App”), Aura asks for a coarse,
+kilometre-level location and, on your device, matches it to the nearest Spanish municipality
+from a list bundled in the app, the same list you can pick from by hand. Only public
+identifiers then leave your device: that municipality's official code (its INE code) is sent
+to AEMET, the code of the nearest air-quality station to MITECO, and that municipality's
+centroid coordinates to Open-Meteo for the hourly UV index, to fetch the forecast, the air
+reading, and the UV. From these apps, your actual coordinates never leave your device, the
+request carries no name, account, or device identifier that ties it to you, and Aura keeps
+no history of where you've been.
 
 You can decline location access and Aura still works; you just choose the place yourself.
 
 ## The services Aura talks to
 
 - **AEMET OpenData**, the Spanish State Meteorological Agency (Agencia Estatal de
-  Meteorología), for forecasts, warnings, and UV. <https://opendata.aemet.es>
+  Meteorología), for forecasts, warnings, and UV.
+  [opendata.aemet.es](https://opendata.aemet.es)
 - **MITECO**, the Ministry for the Ecological Transition, for air-quality (ICA) readings.
-  <https://www.miteco.gob.es>
+  [miteco.gob.es](https://www.miteco.gob.es)
 - **Open-Meteo**, an open European weather API that serves the EU's Copernicus Atmosphere
   Monitoring Service (CAMS) data, for the hourly UV-index forecast. Only the selected
   municipality's centroid coordinates are sent, never your device's actual position, and the
-  request carries no key, account, or identifier. <https://open-meteo.com>
+  request carries no key, account, or identifier. [open-meteo.com](https://open-meteo.com)
+- **News feeds.** The news card in the iPhone, iPad and Android apps downloads headlines and
+  pictures straight from RTVE, AEMET, tiempo.com (Meteored, a commercial site) and
+  aemetblog.es. No location, key or account goes with the request, but each of them sees
+  your IP address, as any website does. There is no switch to turn this off yet.
 
 Your use of the data those agencies provide is governed by their own terms. Aura sends them
-only what's needed to answer "what's the weather where I am" and reads the answer back.
+only what's needed to answer “what's the weather where I am” and reads the answer back.
+
+## What actually leaves your device
+
+Because the match happens on your device, each weather request from the phone and tablet
+apps carries only an identifier or a town centroid, never your GPS position. Here is the
+exact user data each one sends, with Madrid as the example:
+
+```
+// AEMET, a municipality ID, not a zip code: the ID AEMET keys its forecasts by.
+28079
+
+// MITECO, the nearest air-quality station's ID (plus the day). No coordinates.
+28079004#…
+
+// CAMS / Copernicus (via Open-Meteo), a point near you, not your real position.
+latitude=XX&longitude=YY
+```
+
+## Google Play Data safety
+
+On Android, Google Play shows a Data safety section for every app, and Aura's is as small as
+it can honestly be. Aura declares that it collects one thing, your approximate location, the
+municipality, and only to fetch the forecast. That location is processed *ephemerally*: it
+is used in memory to answer the request and never stored by me, because there is no server
+to store it on. It is *not shared*: sending the place you picked to a weather service is a
+user-initiated action you'd expect. All of it travels over an encrypted (HTTPS) connection.
+Nothing else, no personal info, no identifiers, no analytics, no ads, is collected or
+shared, because none of it exists in the app. The same is true of the App Store's privacy
+label on iOS.
+
+## Aura on Pebble
+
+The five Pebble faces and watchapps (Essential, LCD, Sky, Cityscape and Pixel, which is not
+out yet) declare the permissions they use, and the Pebble app asks you to approve them when
+you install.
+
+- **Internet**, to `api.open-meteo.com` for the forecast (all five),
+  `geocoding-api.open-meteo.com` for city search in the settings (optional),
+  `air-quality-api.open-meteo.com` for air quality (Sky and Cityscape), and
+  `opendata.aemet.es` for the AEMET forecast in Spain (Sky and Cityscape, optional).
+- **Location** (optional): your phone's position, to show the weather where you are, or pick
+  a city in the settings instead. LCD and Pixel round it to a coarse location (two decimals,
+  about a kilometre) before sending it. Essential, Sky and Cityscape don't yet: they send
+  what the phone gives them, which is your precise position if precise location is switched
+  on for the Pebble app.
+- **Health** (Essential and Pixel only): reads steps and heart rate on the watch. They never
+  leave it.
+
+No accounts and no analytics.
+
+## Tips and purchases
+
+Aura has an optional tip jar, and nothing is locked behind it, the app is identical whether
+or not you ever tip. Payments go through each platform's own billing (Apple's In-App
+Purchases on iOS, Google Play Billing on Android), which collects the payment details
+directly from you under that platform's terms. Aura never sees your card or bank details,
+and it keeps no purchase history off your device. No financial information reaches me.
+
+## Your data and your GDPR rights
+
+Under the GDPR you have the right to access or delete the personal data an app holds about
+you. With Aura there is almost nothing to act on, by design: I run no server and keep no
+copy of anyone's data. An access request returns nothing I hold. To delete everything Aura
+stores, uninstall the app or clear its storage, that removes the only copy, which lives
+entirely on your device. If you want to ask anything about this, the contact below is the
+place, and I'm the only person who reads it.
 
 ## Data that stays on your device
 
-Cached forecasts, your chosen background theme, and last-used settings live on your device.
-They are not synced anywhere and never sent to me. Aura can also show notifications. They are off by default. If you turn them on, Aura creates them on your device when a refresh finds a change, with no server of mine involved.
-
-## Tips
-
-Aura has an optional tip jar, and nothing is locked behind it: the app is identical whether or
-not you ever tip. Payments go through Apple's In-App Purchases, which collects the payment
-details directly from you. Aura never sees your card or bank details, and no financial
-information reaches me.
+Cached forecasts, your chosen background theme, and last-used settings live on your device,
+and nowhere else. They are not synced and never sent to me. On iPhone and iPad, Aura can
+also show notifications. They are off by default. If you turn them on, Aura creates them on
+your device when a refresh finds a change, with no server of mine involved.
 
 ## Children's privacy
 
@@ -73,5 +139,6 @@ If this policy ever changes, the update lands here with a new date at the top.
 
 ## Contact
 
-Questions about privacy? Open an issue at
-<https://github.com/mabaeyens/aura-apps/issues>.
+Questions about privacy? Email me at dears-respect.8u@icloud.com or open an issue at
+[github.com/mabaeyens/aura-apps/issues](https://github.com/mabaeyens/aura-apps/issues). You
+can also visit the [support page](https://askmira.es/aura/support/).
