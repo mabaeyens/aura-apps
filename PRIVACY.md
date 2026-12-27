@@ -86,19 +86,16 @@ label on iOS.
 
 ## Aura on Pebble
 
-The five Pebble faces and watchapps (Essential, LCD, Sky, Cityscape and Pixel, which is not
-out yet) declare the permissions they use, and the Pebble app asks you to approve them when
-you install.
+The five Pebble faces and watchapps (Essential, LCD, Sky, Cityscape and Pixel) declare the
+permissions they use, and the Pebble app asks you to approve them when you install.
 
 - **Internet**, to `api.open-meteo.com` for the forecast (all five),
   `geocoding-api.open-meteo.com` for city search in the settings (optional),
   `air-quality-api.open-meteo.com` for air quality (Sky and Cityscape), and
   `opendata.aemet.es` for the AEMET forecast in Spain (Sky and Cityscape, optional).
 - **Location** (optional): your phone's position, to show the weather where you are, or pick
-  a city in the settings instead. LCD and Pixel round it to a coarse location (two decimals,
-  about a kilometre) before sending it. Essential, Sky and Cityscape don't yet: they send
-  what the phone gives them, which is your precise position if precise location is switched
-  on for the Pebble app.
+  a city in the settings instead. All five round it to a coarse location (two decimals,
+  about a kilometre) before sending it.
 - **Health** (Essential and Pixel only): reads steps and heart rate on the watch. They never
   leave it.
 
