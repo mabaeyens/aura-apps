@@ -1,6 +1,6 @@
 # Aura Privacy Policy
 
-_Last updated: 27 December 2026_
+_Last updated: 28 December 2026_
 
 Aura is a personal weather app for Spain. This policy is short because Aura collects almost
 nothing, and none of it reaches me.
@@ -91,15 +91,22 @@ permissions they use, and the Pebble app asks you to approve them when you insta
 
 - **Internet**, to `api.open-meteo.com` for the forecast (all five),
   `geocoding-api.open-meteo.com` for city search in the settings (optional),
-  `air-quality-api.open-meteo.com` for air quality (Sky and Cityscape), and
+  `air-quality-api.open-meteo.com` for air quality (all five, optional), and
   `opendata.aemet.es` for the AEMET forecast in Spain (Sky and Cityscape, optional).
 - **Location** (optional): your phone's position, to show the weather where you are, or pick
-  a city in the settings instead. All five round it to a coarse location (two decimals,
-  about a kilometre) before sending it.
+  a city in the settings instead. In Essential, LCD and Pixel, if you set the source to Same
+  as the Weather app, it is your first Weather app location that goes to Open-Meteo. All
+  five round any position to a coarse location (two decimals, about a kilometre) before
+  sending it.
 - **Health** (Essential and Pixel only): reads steps and heart rate on the watch. They never
   leave it.
 
-No accounts and no analytics.
+**Aura AEMET**, the weather provider plugin, asks for Internet to `opendata.aemet.es` and
+for location. It takes your Pebble weather locations, finds the nearest municipality on the
+phone, and sends AEMET that municipality's code with your own API key, not your coordinates.
+The key is stored encrypted on the phone.
+
+No accounts of mine and no analytics.
 
 ## Tips and purchases
 
