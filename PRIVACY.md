@@ -86,27 +86,9 @@ label on iOS.
 
 ## Aura on Pebble
 
-The five Pebble faces and watchapps (Essential, LCD, Sky, Cityscape and Pixel) declare the
-permissions they use, and the Pebble app asks you to approve them when you install.
-
-- **Internet**, to `api.open-meteo.com` for the forecast (all five),
-  `geocoding-api.open-meteo.com` for city search in the settings (optional),
-  `air-quality-api.open-meteo.com` for air quality (all five, optional), and
-  `opendata.aemet.es` for the AEMET forecast in Spain (Sky and Cityscape, optional).
-- **Location** (optional): your phone's position, to show the weather where you are, or pick
-  a city in the settings instead. In Essential, LCD and Pixel, if you set the source to Same
-  as the Weather app, it is your first Weather app location that goes to Open-Meteo. All
-  five round any position to a coarse location (two decimals, about a kilometre) before
-  sending it.
-- **Health** (Essential and Pixel only): reads steps and heart rate on the watch. They never
-  leave it.
-
-**Aura AEMET**, the weather provider plugin, asks for Internet to `opendata.aemet.es` and
-for location. It takes your Pebble weather locations, finds the nearest municipality on the
-phone, and sends AEMET that municipality's code with your own API key, not your coordinates.
-The key is stored encrypted on the phone.
-
-No accounts of mine and no analytics.
+The Pebble faces, watchapps and the Aura AEMET plugin have their own [privacy
+policy](https://askmira.es/aura/pebble/privacy/). In short: no accounts of mine, no
+analytics, and any position they send is rounded to a coarse location (about a kilometre).
 
 ## Tips and purchases
 
