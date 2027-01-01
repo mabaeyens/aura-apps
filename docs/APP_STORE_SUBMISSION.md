@@ -328,3 +328,12 @@ What's new:
 > - Keywords, description, URLs and promotional text carried forward unchanged.
 > - **Submitted through the API this time.** `POST /v1/reviewSubmissions` (platform IOS), then `POST /v1/reviewSubmissionItems` with the version, then `PATCH /v1/reviewSubmissions/{id}` with `submitted: true`. This works with the shared key, unlike the legacy `appStoreVersionSubmissions` endpoint that returned 403 for 1.3.0. No manual UI click needed.
 
+
+## 2.0.0 submission (2027-01-01)
+
+> **Status: SUBMITTED.** The 2.0.0 iOS version (id `1a72eadc-e3cb-4ba7-91f0-edbf450c1d1a`) is **WAITING_FOR_REVIEW** with build 2, release type **MANUAL**. Live 1.5.0 stays for sale until 2.0.0 is approved and released by hand.
+
+- What's New, description, keywords and App Review notes rewritten for the keyless default, in es-ES and en-US.
+- Screenshots: radar and beach added on iPhone; radar, satellite and beach added on iPad. Watch set unchanged.
+- Submitted through the API (`reviewSubmissions`, `reviewSubmissionItems`, then `submitted: true`).
+- On approval: release, merge `2.0.0` into `main`, apply the mira-web patch, tag `v2.0.0` and create the GitHub release.
