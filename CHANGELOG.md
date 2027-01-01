@@ -1,5 +1,5 @@
 # Changelog
-## v2.0.0 (build 1)
+## v2.0.0 (build 2)
 
 - Aura works without an AEMET key. Forecast, warnings, text forecasts, station readings, radar, satellite and surface charts come from AEMET's public website, and the key is now an optional backup. The key page is gone from the first launch.
 - Warnings are matched to your town's own warning zone instead of the whole province, and tapping the warning sign, in the app or in a widget, takes you to its message.
