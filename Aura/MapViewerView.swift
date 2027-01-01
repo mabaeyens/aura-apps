@@ -82,7 +82,7 @@ struct MapViewerView: View {
                 ForEach(WebRadar.all, id: \.self) { Text($0.name).tag($0) }
             }
         } label: {
-            Label(auraString("viewer.radar.picker"), systemImage: "antenna.radiowaves.left.and.right")
+            Label(auraString("viewer.radar.picker"), image: "RadarScreen")
         }
     }
 

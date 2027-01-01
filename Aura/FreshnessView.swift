@@ -21,7 +21,7 @@ struct FreshnessView: View {
                 row("thermometer.medium", auraString("freshness.observed.title"), auraString("freshness.observed.body"))
                 row("clock",              auraString("freshness.forecast.title"), auraString("freshness.forecast.body"))
                 row("text.alignleft",     auraString("freshness.bulletin.title"), auraString("freshness.bulletin.body"))
-                row("antenna.radiowaves.left.and.right", auraString("freshness.radar.title"), auraString("freshness.radar.body"))
+                row("RadarScreen", isAsset: true, auraString("freshness.radar.title"), auraString("freshness.radar.body"))
                 row("globe.europe.africa.fill", auraString("freshness.satellite.title"), auraString("freshness.satellite.body"))
                 row("sun.max.fill",       auraString("freshness.uv.title"),    auraString("freshness.uv.body"))
                 row("aqi.medium",         auraString("freshness.air.title"),   auraString("freshness.air.body"))
@@ -48,9 +48,10 @@ struct FreshnessView: View {
 
     /// One data source: its icon, what it shows (title), and when it is pulled / how often it changes (body).
     /// The icon slot is fixed-width so every explanation starts on the same column, top-aligned to the title.
-    private func row(_ symbol: String, _ title: String, _ body: String) -> some View {
+    /// `symbol` is an SF Symbol, or with `isAsset` one of Aura's own drawings.
+    private func row(_ symbol: String, isAsset: Bool = false, _ title: String, _ body: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
+            (isAsset ? Image(symbol) : Image(systemName: symbol))
                 .symbolRenderingMode(.multicolor)
                 .auraFont(22, relativeTo: .title2)
                 .frame(width: 38, height: 30)
