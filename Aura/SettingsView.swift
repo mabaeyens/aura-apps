@@ -36,6 +36,8 @@ struct SettingsView: View {
     /// background-refresh path and the onboarding step via `NotificationLevel.storageKey`.
     @AppStorage(NotificationLevel.storageKey) private var notifyLevel: NotificationLevel = .off
 
+    @AppStorage(NewsService.enabledKey) private var showNews = true
+
     /// Whether any `city_*` art is actually in the bundle. Until it is, there's nothing to switch to, so
     /// the picker stays hidden and the app is landscape-only (procedural sky underneath either way).
     private var hasCityscapeArt: Bool {
@@ -46,6 +48,10 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    if let notice = KeyNotice.current() {
+                        Label(notice, systemImage: "key.fill")
+                            .foregroundStyle(.orange)
+                    }
                     SecureField(auraString("settings.apiKey.placeholder"), text: $keyInput)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -130,6 +136,14 @@ struct SettingsView: View {
                     Text(auraString("settings.timeFormat.section"))
                 } footer: {
                     Text(auraString("settings.timeFormat.footer"))
+                }
+
+                Section {
+                    Toggle(auraString("settings.news.toggle"), isOn: $showNews)
+                } header: {
+                    Text(auraString("card.news.title"))
+                } footer: {
+                    Text(auraString("settings.news.footer"))
                 }
 
                 Section {

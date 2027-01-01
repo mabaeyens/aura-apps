@@ -132,6 +132,8 @@ public enum AuraRefreshCore {
     /// must not wait on it.
     private static let openDataDeadline: Double = 12
 
+    private static let oldestForecast: TimeInterval = 36 * 3600
+
     private struct Forecast: Sendable {
         let daily: MunicipioForecast
         let hourly: MunicipioHourly?
@@ -146,6 +148,10 @@ public enum AuraRefreshCore {
         async let hourlyLeg = try? await web.municipioHoraria(ine)
         do {
             let daily = try await web.municipioDiaria(ine)
+            // A file nobody has rewritten for this long means AEMET's pipeline has stopped: not a forecast to trust.
+            guard Date().timeIntervalSince(daily.elaborado) < oldestForecast else {
+                throw AEMETWebClient.ClientError.decoding("forecast file is out of date")
+            }
             var hourly = await hourlyLeg?.forecast
             if hourly == nil, let openData {
                 hourly = try? await withDeadline(openDataDeadline) { try await openData.municipioHoraria(ine) }
@@ -157,6 +163,28 @@ public enum AuraRefreshCore {
             let daily = try await withDeadline(openDataDeadline) { try await openData.municipioDiaria(ine) }
             let hourly = try? await withDeadline(openDataDeadline) { try await openData.municipioHoraria(ine) }
             return Forecast(daily: daily, hourly: hourly, uvMax: [:], issued: nil)
+        }
+    }
+
+    /// Each place's forecast, a few places at a time, so one slow answer does not queue the others behind it.
+    private static func forecasts(for locations: [Location], web: AEMETWebClient,
+                                  openData: AEMETClient?) async -> [String: Result<Forecast, Error>] {
+        await withTaskGroup(of: (String, Result<Forecast, Error>).self) { group in
+            var waiting = locations.makeIterator()
+            func addNext() {
+                guard let location = waiting.next() else { return }
+                group.addTask {
+                    do { return (location.ine, .success(try await forecast(for: location.ine, web: web, openData: openData))) }
+                    catch { return (location.ine, .failure(error)) }
+                }
+            }
+            for _ in 0..<4 { addNext() }
+            var results: [String: Result<Forecast, Error>] = [:]
+            for await (ine, result) in group {
+                results[ine] = result
+                if !Task.isCancelled { addNext() }
+            }
+            return results
         }
     }
 
@@ -292,19 +320,25 @@ public enum AuraRefreshCore {
         async let alertsLeg: ([String: [WeatherAlert]], Error?) = {
             var alertsByArea: [String: [WeatherAlert]] = [:]
             var firstAreaError: Error?
-            for area in areas {
-                do { alertsByArea[area] = try await web.avisos(area: area) }
-                catch {
-                    var failure = error
-                    if let client {
-                        do {
-                            alertsByArea[area] = try await withDeadline(openDataDeadline) {
-                                try await client.avisos(area: area)
-                            }
-                            continue
-                        } catch { failure = error }
+            await withTaskGroup(of: (String, Result<[WeatherAlert], Error>).self) { group in
+                for area in areas {
+                    group.addTask {
+                        do { return (area, .success(try await web.avisos(area: area))) }
+                        catch {
+                            guard let client else { return (area, .failure(error)) }
+                            do {
+                                return (area, .success(try await withDeadline(openDataDeadline) {
+                                    try await client.avisos(area: area)
+                                }))
+                            } catch { return (area, .failure(error)) }
+                        }
                     }
-                    if firstAreaError == nil { firstAreaError = failure }
+                }
+                for await (area, result) in group {
+                    switch result {
+                    case .success(let alerts): alertsByArea[area] = alerts
+                    case .failure(let error): if firstAreaError == nil { firstAreaError = error }
+                    }
                 }
             }
             return (alertsByArea, firstAreaError)
@@ -353,18 +387,21 @@ public enum AuraRefreshCore {
         keyedErrors.forEach(park)
         if keyedErrors.isEmpty, !observations.isEmpty { SharedCache.refreshBackoffUntil = nil }
 
+        let forecasts = await Self.forecasts(for: stale, web: web, openData: client)
+
         var events: [RefreshEvent] = []
         var didUpdate = false
         for location in stale {
-            // Stop fetching the rest the moment the task is cancelled; whatever was already upserted still
-            // stands, so a partial refresh isn't wasted.
-            if Task.isCancelled { break }
             // Read the still-cached snapshot once: it seeds the observation carry-forward when this cycle
             // skipped the hourly fetch, and it's the "old" value a notification compares against.
             let previous = SharedCache.snapshot(forINE: location.ine)
             let forecast: Forecast
-            do { forecast = try await Self.forecast(for: location.ine, web: web, openData: client) }
-            catch {
+            switch forecasts[location.ine] {
+            case .success(let fetched): forecast = fetched
+            case nil: continue
+            case .failure(let error):
+                // A cancelled run keeps what it did fetch and reports nothing for the rest.
+                if Task.isCancelled { continue }
                 note(error)
                 if client != nil { park(after: error) }
                 continue
@@ -397,19 +434,21 @@ public enum AuraRefreshCore {
             let uvHourly = await uvHourlyLeg
             let zones = WarningZones.zones(forINE: location.ine)
             let area = warningArea(for: location)
-            let alert: WeatherAlert? = area.flatMap { alertsByArea[$0] }
-                .map { zones.isEmpty ? $0.topActive(forProvince: location.provinciaCode)
-                                     : $0.topActive(forZones: zones) }
-                ?? (area != nil ? previous?.alert : nil)   // area fetch failed: keep the last aviso
+            let alerts: [WeatherAlert]? = area.flatMap { alertsByArea[$0] }
+                .map { zones.isEmpty ? $0.unexpired(forProvince: location.provinciaCode, at: now)
+                                     : $0.unexpired(forZones: zones, at: now) }
+                ?? (area != nil ? previous?.warnings : nil)   // area fetch failed: keep the last avisos
+            let alert = alerts?.current(at: now)
             // An older forecast file than the one already shown is ignored, unless the warning changed.
             if let issued = forecast.issued, let cached = SharedCache.forecastIssued(forINE: location.ine),
-               issued < cached, own?.hasCurrentHourData == true, alert == previous?.alert {
+               issued < cached, own?.hasCurrentHourData == true,
+               (alerts ?? []) == (previous?.warnings ?? []) {
                 continue
             }
             let bulletin = location.ine == primary?.ine ? primaryBulletin : nil
             let snapshot = WeatherSnapshot.make(location: location, daily: forecast.daily, hourly: forecast.hourly,
                                                 observed: observed, previousObserved: previous,
-                                                alert: alert,
+                                                alert: alert, alerts: alerts, issued: forecast.issued,
                                                 airQuality: airQuality, uvIndex: uvIndex,
                                                 uvHourly: uvHourly,
                                                 bulletin: bulletin,

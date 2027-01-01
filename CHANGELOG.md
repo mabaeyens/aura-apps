@@ -1,5 +1,24 @@
 # Changelog
+## v2.0.0 (unreleased)
+
+- Aura works without an AEMET key. Forecast, warnings, text forecasts, station readings, radar, satellite and surface charts come from AEMET's public website, and the key is now an optional backup. The key page is gone from the first launch.
+- Warnings are matched to your town's own warning zone instead of the whole province, and tapping the warning sign, in the app or in a widget, takes you to its message.
+- The community text forecast comes first and the national one below it.
+- A new satellite card with infrared, visible and air mass pictures.
+- Tap the radar, satellite or surface chart to open it full screen, pinch and pan, and play the last hours or the coming days. The radar view offers all 17 radars.
+- Coastal towns get a beach card (sky, wind, waves, water temperature and UV for today and the next two days) and the coast's marine bulletin.
+- A new mountain screen with AEMET's forecast for each mountain area and its avalanche bulletins, as published.
+- A new screen with the singular weather reports of the last year (tornadoes, downbursts, large hail and more) from AEMET's Sinobas, on a map.
+- A switch in Ajustes to turn news off. With it off, Aura does not contact the news sites at all.
+- A warning that has not started yet says which day it starts, with an outlined sign. The one in force comes first, the card mentions a worse one coming later, and notifications say when it begins.
+- The notice about an expiring or rejected key moved from under the weather to Ajustes.
+- The last saved weather appears at once while Aura refreshes. With no connection and nothing saved, there is a button to try again.
+- The bottom of the screen shows when AEMET issued the forecast, and a forecast file older than 36 hours is no longer accepted.
+- Refreshing several places is quicker, and a widget gives up after 20 seconds and shows what it has.
+- Your key no longer follows a redirect away from AEMET's API, and news links are limited to web addresses.
+
 ## v1.5.0 (build 1)
+
 - Aura no longer stops updating without saying why when AEMET expires or rejects your key. A notice under the weather appears a week before the key lapses, once it has, or whenever AEMET rejects it, and Ajustes shows the expiry date, links to the renewal page and has a Paste button for the new key.
 - Keys that AEMET only accepts as a URL parameter work again. Aura tries the header first and remembers which form each key needs, so there is no extra request on every refresh.
 - The moon is drawn where it really is in the sky, with its true phase and tilt, and is left out while it is below the horizon. Once it has set, the Luna strip draws its whole path, shows when it set and counts down to the next sunrise.

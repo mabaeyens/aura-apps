@@ -6,7 +6,8 @@ https://www.aemet.es/documentos/es/eltiempo/prediccion/avisos/plan_meteoalerta/A
     uv run --no-project --with pyshp --with pyproj python scripts/build_warning_zones.py <shapefile folder>
 
 Each municipality gets the land zone containing its coordinates (the nearest one when none does), followed by any
-coastal zone of the same community within COAST_KM.
+coastal zone of the same community within COAST_KM of the town or of one of its beaches (a town centre can lie well
+inland of its own shore). The beaches come from playas.json: run build_beaches.py first.
 """
 import glob
 import json
@@ -69,6 +70,9 @@ def km_to_outline(lon, lat, box, rings, limit):
 def main():
     land, coast = load_zones(sys.argv[1])
     towns = json.loads((RESOURCES / 'municipios.json').read_text())
+    beaches = {}
+    for _, _, ine, lat, lon in json.loads((RESOURCES / 'playas.json').read_text()):
+        beaches.setdefault(ine, []).append((lon, lat))
     table, nearest_used = {}, 0
     for town in towns:
         lon, lat = town['longitude'], town['latitude']
@@ -79,9 +83,15 @@ def main():
             limit = 50.0
             code = min((d, c) for c, (box, rings) in land.items()
                        if (d := km_to_outline(lon, lat, box, rings, limit)) is not None)[1]
-        near = sorted((d, c) for c, (box, rings) in coast.items()
-                      if c[:2] == code[:2] and (d := km_to_outline(lon, lat, box, rings, COAST_KM)) is not None)
-        table[town['ine']] = [code] + [c for _, c in near]
+        near = {}
+        for point_lon, point_lat in [(lon, lat)] + beaches.get(town['ine'], []):
+            for c, (box, rings) in coast.items():
+                if c[:2] != code[:2]:
+                    continue
+                d = km_to_outline(point_lon, point_lat, box, rings, COAST_KM)
+                if d is not None and d < near.get(c, COAST_KM):
+                    near[c] = d
+        table[town['ine']] = [code] + sorted(near, key=lambda c: (near[c], c))
     out = RESOURCES / 'zonas_aviso.json'
     out.write_text(json.dumps(table, separators=(',', ':'), sort_keys=True) + '\n')
     print(f'{len(table)} municipalities, {len(land)} land and {len(coast)} coastal zones, '

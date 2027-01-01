@@ -88,8 +88,11 @@ public struct WeatherSnapshot: Codable, Sendable, Hashable {
     public let days: [DaySnapshot]
     /// The next few hours, for the hourly strip.
     public let hours: [HourSlot]
-    /// The most severe active AEMET warning for this location's province, if any.
+    /// The warning to show as of the last refresh. Display code asks `activeAlert(at:)` instead.
     public let alert: WeatherAlert?
+    /// Every warning for this place that had not ended at the last refresh, so the choice can be made again at
+    /// display time. Nil in caches written before 2.0.0.
+    public let alerts: [WeatherAlert]?
     /// The community narrative bulletin covering today (AEMET's human-written text), when fetched.
     /// Only carried on the primary/selected location, since it's what the Watch shows.
     public let bulletin: String?
@@ -97,6 +100,8 @@ public struct WeatherSnapshot: Codable, Sendable, Hashable {
     public let bulletinPhenomenon: String?
     /// When the app last refreshed this snapshot.
     public let updated: Date
+    /// When AEMET produced the forecast (`elaborado`). Nil from OpenData and in caches before 2.0.0.
+    public let issued: Date?
 
     public init(ine: String, localidad: String, provincia: String,
                 tempMin: Int?, tempMax: Int?, humedadMax: Int?,
@@ -115,9 +120,9 @@ public struct WeatherSnapshot: Codable, Sendable, Hashable {
                 sunrise: Date?, sunset: Date?,
                 latitude: Double? = nil, longitude: Double? = nil,
                 days: [DaySnapshot] = [], hours: [HourSlot] = [],
-                alert: WeatherAlert? = nil,
+                alert: WeatherAlert? = nil, alerts: [WeatherAlert]? = nil,
                 bulletin: String? = nil, bulletinPhenomenon: String? = nil,
-                updated: Date) {
+                updated: Date, issued: Date? = nil) {
         self.ine = ine
         self.localidad = localidad
         self.provincia = provincia
@@ -162,9 +167,11 @@ public struct WeatherSnapshot: Codable, Sendable, Hashable {
         self.days = days
         self.hours = hours
         self.alert = alert
+        self.alerts = alerts
         self.bulletin = bulletin
         self.bulletinPhenomenon = bulletinPhenomenon
         self.updated = updated
+        self.issued = issued
     }
 }
 
@@ -280,22 +287,25 @@ public extension WeatherSnapshot {
             airQuality: airQuality, uvIndex: uvIndex, uvHourly: uvHourly,
             sunrise: sunrise, sunset: sunset,
             latitude: latitude, longitude: longitude,
-            days: liveDays, hours: hours, alert: alert,
+            days: liveDays, hours: hours, alert: alert, alerts: alerts,
             bulletin: bulletin, bulletinPhenomenon: bulletinPhenomenon,
-            updated: updated)
+            updated: updated, issued: issued)
     }
 
     /// Whether the hero is a real station observation. Now always false — kept for API compatibility.
     var heroIsObserved: Bool { false }
 
-    /// The stored aviso, but only while it is still active at `now` (amarillo or worse, and not past its
-    /// `expires`). Avisos are filtered for expiry when fetched, but a cached snapshot outlives its aviso's
+    /// Every stored warning; a cache from before 2.0.0 holds only the one.
+    var warnings: [WeatherAlert] { alerts ?? alert.map { [$0] } ?? [] }
+
+    /// The warning to show at `now`: the worst one in force, else the next to start (amarillo or worse, and not
+    /// past its `expires`). Avisos are filtered for expiry when fetched, but a cached snapshot outlives its aviso's
     /// window: a fresh favourite is not refetched for an hour, so its snapshot keeps an aviso that has since
     /// expired. Every surface that shows the warning must gate on this rather than trust the raw `alert`,
     /// otherwise a widget pinned to a location the app is not currently refetching keeps flashing an aviso
     /// the app has already dropped. Returns nil when there is no aviso, or it has lapsed.
     func activeAlert(at now: Date = Date()) -> WeatherAlert? {
-        alert.flatMap { $0.isActive(at: now) ? $0 : nil }
+        warnings.current(at: now)
     }
 
     /// True when the snapshot carries current-hour data from the hourly feed — temperature, sky,
@@ -476,6 +486,8 @@ public extension WeatherSnapshot {
                      observed: StationObservation? = nil,
                      previousObserved: WeatherSnapshot? = nil,
                      alert: WeatherAlert? = nil,
+                     alerts: [WeatherAlert]? = nil,
+                     issued: Date? = nil,
                      airQuality: AirQuality? = nil,
                      uvIndex: UVIndex? = nil,
                      uvHourly: [UVHourSlot]? = nil,
@@ -605,6 +617,7 @@ public extension WeatherSnapshot {
             days: days,
             hours: hoursStrip,
             alert: alert,
+            alerts: alerts,
             // A failed bulletin call (`keepPreviousBulletin`) keeps the last one rather than wiping it, which
             // would also make the next good fetch look like a brand-new forecast.
             bulletin: bulletin?.texto ?? (keepPreviousBulletin ? previousObserved?.bulletin : nil),

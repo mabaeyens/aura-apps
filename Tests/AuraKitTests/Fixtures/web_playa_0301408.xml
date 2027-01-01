@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<playa id="0301408" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.aemet.es/xsd/playas.xsd">
+	<origen>
+		<productor>Agencia Estatal de Meteorología - AEMET. Gobierno de España</productor>
+		<web>http://www.aemet.es</web>
+		<language>es</language>
+		<copyright>© AEMET. Autorizado el uso de la información y su reproducción citando a AEMET como autora de la misma.</copyright>
+		<nota_legal>http://www.aemet.es/es/nota_legal</nota_legal>
+	</origen>
+	<elaborado>2027-01-01T08:51:21</elaborado>
+	<nombre>El Postiguet</nombre>
+	<localidad>03014</localidad>
+	<prediccion>
+		<dia fecha="20270101">
+			<estado_cielo f1="100" descripcion1="despejado" f2="100" descripcion2="despejado" />
+			<viento f1="220" descripcion1="moderado" f2="220" descripcion2="moderado" />
+			<oleaje f1="310" descripcion1="débil" f2="310" descripcion2="débil" />
+			<t_maxima valor1="18" />
+			<s_termica valor1="440" descripcion1="fresco" />
+			<t_agua valor1="15" />
+			<uv_max valor1="1" />
+		</dia>
+		<dia fecha="20270102">
+			<estado_cielo f1="120" descripcion1="muy nuboso" f2="110" descripcion2="nuboso" />
+			<viento f1="220" descripcion1="moderado" f2="230" descripcion2="fuerte" />
+			<oleaje f1="310" descripcion1="débil" f2="310" descripcion2="débil" />
+			<t_maxima valor1="19" />
+			<s_termica valor1="440" descripcion1="fresco" />
+			<t_agua valor1="15" />
+			<uv_max valor1="2" />
+		</dia>
+		<dia fecha="20270103">
+			<estado_cielo f1="120" descripcion1="muy nuboso" f2="120" descripcion2="muy nuboso" />
+			<viento f1="210" descripcion1="flojo" f2="210" descripcion2="flojo" />
+			<oleaje f1="320" descripcion1="moderado" f2="310" descripcion2="débil" />
+			<t_maxima valor1="19" />
+			<s_termica valor1="440" descripcion1="fresco" />
+			<t_agua valor1="15" />
+			<uv_max valor1="1" />
+		</dia>
+	</prediccion>
+</playa>

@@ -37,7 +37,7 @@ enum AEMETService {
         // into a forced refresh). A background task keeps the app running until the pass returns and the
         // lock is released; if the system's grace period runs out first, cancel the work so it unwinds and
         // releases the lock before the app is suspended.
-        let guardTask = await BackgroundGuard.begin { Task { await refreshGate.cancel() } }
+        let guardTask = BackgroundGuard.begin { Task { await refreshGate.cancel() } }
         defer { Task { @MainActor in guardTask.end() } }
         return await refreshGate.run(force: force) { await performRefresh(locations, force: force, onlyINE: onlyINE) }
     }
@@ -130,7 +130,7 @@ private actor RefreshGate {
         currentForce = force
         let task = Task { [self] in
             let result = await operation()
-            await clear()
+            clear()
             return result
         }
         current = task

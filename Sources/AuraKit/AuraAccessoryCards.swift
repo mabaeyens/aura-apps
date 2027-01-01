@@ -119,9 +119,9 @@ public struct AuraAccessoryRectangular: View {
                 Text(AccessoryFormat.temp(snapshot.heroTemp))
                     .font(.title3).fontWeight(.semibold).fontDesign(.rounded)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                if snapshot.activeAlert(at: now) != nil {
+                if let alert = snapshot.activeAlert(at: now) {
                     Spacer(minLength: 3)
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(systemName: alert.symbol(at: now))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 } else if snapshot.freshness(at: now) == .stale {
@@ -197,7 +197,7 @@ public struct AuraAccessoryRectangular: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
             if let alert = snapshot.activeAlert(at: now) {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(systemName: alert.symbol(at: now))
                     .font(.title3)
                     .foregroundStyle(Palette.alert(alert.level))
             }

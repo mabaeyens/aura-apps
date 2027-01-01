@@ -22,7 +22,19 @@ public enum AuraDeepLink {
     }
 }
 
+/// A closure kept in the environment. The app sets the same action each time it draws, only as a new closure,
+/// so any two compare equal and the views reading it are not redrawn for nothing.
+public struct AuraAction<Input>: Equatable, Sendable {
+    private let action: @MainActor @Sendable (Input) -> Void
+
+    public init(_ action: @escaping @MainActor @Sendable (Input) -> Void) { self.action = action }
+
+    @MainActor public func callAsFunction(_ input: Input) { action(input) }
+
+    public static func == (lhs: Self, rhs: Self) -> Bool { true }
+}
+
 public extension EnvironmentValues {
     /// What tapping the warning sign in the hero does. Nil where there is no warning card to go to.
-    @Entry var auraShowWarning: (@MainActor () -> Void)? = nil
+    @Entry var auraShowWarning: AuraAction<Void>? = nil
 }

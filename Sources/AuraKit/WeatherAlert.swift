@@ -31,7 +31,8 @@ public struct WeatherAlert: Codable, Sendable, Hashable, Identifiable {
         zona.count >= 4 ? String(zona.dropFirst(2).prefix(2)) : ""
     }
 
-    /// A real, still-current warning (amber or above and not expired).
+    /// A real warning that has not ended (amber or above and not expired). It may not have started yet: see
+    /// `isInForce(at:)`.
     public func isActive(at now: Date = Date()) -> Bool {
         level.rank >= Level.amarillo.rank && (expires.map { $0 >= now } ?? true)
     }
@@ -75,17 +76,104 @@ public struct WeatherAlert: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
-public extension Array where Element == WeatherAlert {
-    /// The most severe still-active warning among a place's own zones (see `WarningZones`).
-    func topActive(forZones zones: [String], at now: Date = Date()) -> WeatherAlert? {
-        filter { zones.contains($0.zona) && $0.isActive(at: now) }
-            .max { $0.level.rank < $1.level.rank }
+// MARK: - Timing
+
+public extension WeatherAlert {
+    /// Started and not yet ended.
+    func isInForce(at now: Date = Date()) -> Bool {
+        isActive(at: now) && (onset.map { $0 <= now } ?? true)
     }
 
-    /// The most severe still-active warning for a province, if any — what a card surfaces.
+    /// Published but still to start.
+    func isUpcoming(at now: Date = Date()) -> Bool {
+        isActive(at: now) && !isInForce(at: now)
+    }
+
+    /// The warning sign: solid while the warning is in force, outlined while it is still to come.
+    func symbol(at now: Date = Date()) -> String {
+        isUpcoming(at: now) ? "exclamationmark.triangle" : "exclamationmark.triangle.fill"
+    }
+
+    /// When an upcoming warning starts, in as few characters as say it: the time today, "mañana" or the
+    /// weekday. Nil once it is in force.
+    func startLabel(at now: Date = Date(), calendar: Calendar = .current) -> String? {
+        guard isUpcoming(at: now), let onset else { return nil }
+        if calendar.isDate(onset, inSameDayAs: now) { return AuraTime.hhmm(onset) }
+        return Self.dayWord(onset, now: now, calendar: calendar)
+    }
+
+    /// The start of an upcoming warning with both day and time, "mañana 06:00". Nil once it is in force.
+    func startMoment(at now: Date = Date(), calendar: Calendar = .current) -> String? {
+        guard isUpcoming(at: now), let onset else { return nil }
+        return "\(Self.dayWord(onset, now: now, calendar: calendar)) \(AuraTime.hhmm(onset))"
+    }
+
+    private static func dayWord(_ date: Date, now: Date, calendar: Calendar) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return auraString("aviso.today") }
+        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
+           calendar.isDate(date, inSameDayAs: tomorrow) { return auraString("aviso.tomorrow") }
+        return AuraTime.shortWeekday(date)
+    }
+}
+
+// MARK: - Choosing
+
+public extension Array where Element == WeatherAlert {
+    /// The warning to show at `now`: the most severe one in force, and only when none is, the next one to start.
+    /// A worse warning for later never takes the place of one that is already on.
+    func current(at now: Date = Date()) -> WeatherAlert? {
+        if let inForce = filter({ $0.isInForce(at: now) }).max(by: { $0.level.rank < $1.level.rank }) {
+            return inForce
+        }
+        return filter { $0.isUpcoming(at: now) }.min {
+            let (a, b) = ($0.onset ?? .distantPast, $1.onset ?? .distantPast)
+            return a == b ? $0.level.rank > $1.level.rank : a < b
+        }
+    }
+
+    /// The worst warning still to come that outranks the one `current(at:)` shows, so it is not left unsaid.
+    func worseLater(at now: Date = Date()) -> WeatherAlert? {
+        guard let shown = current(at: now) else { return nil }
+        return filter { $0.isUpcoming(at: now) && $0.level.rank > shown.level.rank }.min {
+            $0.level.rank == $1.level.rank
+                ? ($0.onset ?? .distantPast) < ($1.onset ?? .distantPast)
+                : $0.level.rank > $1.level.rank
+        }
+    }
+
+    /// The most severe warning that has not ended, in force or not, the earliest one first among equals.
+    func mostSevere(at now: Date = Date()) -> WeatherAlert? {
+        filter { $0.isActive(at: now) }.min {
+            $0.level.rank == $1.level.rank
+                ? ($0.onset ?? .distantPast) < ($1.onset ?? .distantPast)
+                : $0.level.rank > $1.level.rank
+        }
+    }
+
+    /// Every warning that has not ended among a place's own zones (see `WarningZones`).
+    func unexpired(forZones zones: [String], at now: Date = Date()) -> [WeatherAlert] {
+        filter { zones.contains($0.zona) && $0.isActive(at: now) }.ordered()
+    }
+
+    func unexpired(forProvince code: String, at now: Date = Date()) -> [WeatherAlert] {
+        filter { $0.provinceCode == code && $0.isActive(at: now) }.ordered()
+    }
+
+    /// The warning to show for a place, from its zones.
+    func topActive(forZones zones: [String], at now: Date = Date()) -> WeatherAlert? {
+        unexpired(forZones: zones, at: now).current(at: now)
+    }
+
     func topActive(forProvince code: String, at now: Date = Date()) -> WeatherAlert? {
-        filter { $0.provinceCode == code && $0.isActive(at: now) }
-            .max { $0.level.rank < $1.level.rank }
+        unexpired(forProvince: code, at: now).current(at: now)
+    }
+
+    /// Repeats dropped and a stable order, so two downloads of the same warnings compare as equal.
+    private func ordered() -> [WeatherAlert] {
+        var seen = Set<WeatherAlert>()
+        return filter { seen.insert($0).inserted }.sorted {
+            ($0.onset ?? .distantPast, $0.id, $0.level.rank) < ($1.onset ?? .distantPast, $1.id, $1.level.rank)
+        }
     }
 }
 

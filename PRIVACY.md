@@ -27,8 +27,8 @@ don't receive, store, or sell any of your data. I couldn't if I wanted to.
 If you grant location access (“While Using the App”), Aura asks for a coarse,
 kilometre-level location and, on your device, matches it to the nearest Spanish municipality
 from a list bundled in the app, the same list you can pick from by hand. Only public
-identifiers then leave your device: that municipality's official code (its INE code) is sent
-to AEMET, the code of the nearest air-quality station to MITECO, and that municipality's
+identifiers then leave your device: that municipality's official code (its INE code), and codes that follow from it (its warning area, its
+region, its coast and beaches, the nearest weather station and weather radar), are sent to AEMET, the code of the nearest air-quality station to MITECO, and that municipality's
 centroid coordinates to Open-Meteo for the hourly UV index, to fetch the forecast, the air
 reading, and the UV. From these apps, your actual coordinates never leave your device, the
 request carries no name, account, or device identifier that ties it to you, and Aura keeps
@@ -38,19 +38,19 @@ You can decline location access and Aura still works; you just choose the place 
 
 ## The services Aura talks to
 
-- **AEMET OpenData**, the Spanish State Meteorological Agency (Agencia Estatal de
-  Meteorología), for forecasts, warnings, and UV.
-  [opendata.aemet.es](https://opendata.aemet.es)
+- **AEMET**, the Spanish State Meteorological Agency (Agencia Estatal de Meteorología). On iPhone, iPad and Apple Watch, the weather comes from its public website, [www.aemet.es](https://www.aemet.es), with no key or account: forecasts, warnings, UV, written forecasts and station readings, and, on iPhone and iPad, radar, satellite images, surface charts and the beach, coast and mountain forecasts. The singular weather reports come from AEMET's sinobas.aemet.es: that request asks for the whole country and carries nothing about you or your place. You can add your own free AEMET OpenData key as a backup for when the website fails: it stays in your device's Keychain, is shared with your own Apple Watch, and is sent only to [AEMET OpenData](https://opendata.aemet.es). On Android, forecasts, warnings and UV come from AEMET OpenData with your key.
+- **Apple Maps** draws the maps under the radar and under the singular weather reports on iPhone and iPad. They are centred on the weather radar or on Spain, not on you. If you move or zoom them, Apple receives requests for the area on screen.
 - **MITECO**, the Ministry for the Ecological Transition, for air-quality (ICA) readings.
   [miteco.gob.es](https://www.miteco.gob.es)
 - **Open-Meteo**, an open European weather API that serves the EU's Copernicus Atmosphere
   Monitoring Service (CAMS) data, for the hourly UV-index forecast. Only the selected
   municipality's centroid coordinates are sent, never your device's actual position, and the
   request carries no key, account, or identifier. [open-meteo.com](https://open-meteo.com)
-- **News feeds.** The news card in the iPhone, iPad and Android apps downloads headlines and
-  pictures straight from RTVE, AEMET, tiempo.com (Meteored, a commercial site) and
-  aemetblog.es. No location, key or account goes with the request, but each of them sees
-  your IP address, as any website does. There is no switch to turn this off yet.
+- **News feeds.** The news card in the iPhone, iPad and Android apps downloads headlines
+  straight from RTVE, AEMET, tiempo.com (Meteored, a commercial site) and
+  aemetblog.es. The Android app also downloads their pictures. No location, key or account goes with the request, but each of them sees
+  your IP address, as any website does. On iPhone and iPad you can turn the card
+  off in Settings, and then these feeds are not requested. On Android there is no switch yet.
 
 Your use of the data those agencies provide is governed by their own terms. Aura sends them
 only what's needed to answer “what's the weather where I am” and reads the answer back.
@@ -65,12 +65,18 @@ exact user data each one sends, with Madrid as the example:
 // AEMET, a municipality ID, not a zip code: the ID AEMET keys its forecasts by.
 28079
 
+// AEMET, codes that follow from it: warning area, nearest weather station, nearest radar.
+72  3195  TJV
+
+
 // MITECO, the nearest air-quality station's ID (plus the day). No coordinates.
 28079004#…
 
 // CAMS / Copernicus (via Open-Meteo), a point near you, not your real position.
 latitude=XX&longitude=YY
 ```
+
+The beach, coast and mountain requests name a beach, a stretch of coast or a mountain area. Satellite images, surface charts and singular weather reports carry nothing about any place.
 
 ## Google Play Data safety
 
@@ -81,8 +87,8 @@ is used in memory to answer the request and never stored by me, because there is
 to store it on. It is *not shared*: sending the place you picked to a weather service is a
 user-initiated action you'd expect. All of it travels over an encrypted (HTTPS) connection.
 Nothing else, no personal info, no identifiers, no analytics, no ads, is collected or
-shared, because none of it exists in the app. The same is true of the App Store's privacy
-label on iOS.
+shared, because none of it exists in the app. On iOS the App Store privacy label says no data is
+collected, since nothing reaches a server of mine.
 
 ## Aura on Pebble
 
@@ -110,7 +116,7 @@ place, and I'm the only person who reads it.
 ## Data that stays on your device
 
 Cached forecasts, your chosen background theme, and last-used settings live on your device,
-and nowhere else. They are not synced and never sent to me. On iPhone and iPad, Aura can
+and nowhere else. They are not synced and never sent to me. An AEMET key, if you add one, is kept in the Keychain and passed only to your own Apple Watch. On iPhone and iPad, Aura can
 also show notifications. They are off by default. If you turn them on, Aura creates them on
 your device when a refresh finds a change, with no server of mine involved.
 

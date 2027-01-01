@@ -74,11 +74,17 @@ enum NotificationManager {
         let seen = SharedCache.hasNotifiedBaseline(forINE: ine)
         let oldAlertKey = SharedCache.notifiedAlertKey(forINE: ine)
         let oldBulletin = SharedCache.notifiedBulletin(forINE: ine)
-        let newAlertKey = new.alert.map { "\($0.id)|\($0.level.rawValue)" }
+        // The worst warning that has not ended, started or not: an orange for tomorrow is news today.
+        let now = Date()
+        let warning = new.warnings.mostSevere(at: now)
+        // The start day is part of the key, so the same kind of warning on another day is a new one.
+        let newAlertKey = warning.map {
+            "\($0.id)|\($0.level.rawValue)|\(Int(Calendar.current.startOfDay(for: $0.onset ?? now).timeIntervalSince1970))"
+        }
 
         let level = NotificationLevel.current
         if seen, level.wantsAvisos {
-            evaluateAviso(oldKey: oldAlertKey, new: new.alert, newKey: newAlertKey,
+            evaluateAviso(oldKey: oldAlertKey, new: warning, newKey: newAlertKey,
                           localidad: new.localidad, ine: ine)
         }
         if seen, level.wantsForecasts {
@@ -101,7 +107,8 @@ enum NotificationManager {
 
         post(id: "aviso-\(ine)",
              title: auraString("notif.aviso.title", new.level.rawValue, localidad),
-             body: new.phenomenon ?? new.event)
+             body: [new.phenomenon ?? new.event, new.startMoment().map { auraString("aviso.starts", $0) }]
+                 .compactMap { $0 }.joined(separator: ". "))
     }
 
     /// Notify when the community bulletin text changes. Requires a previous, non-empty bulletin to

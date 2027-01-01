@@ -96,7 +96,7 @@ enum RadarService {
     /// position, never the user's.
     @MainActor
     private static func composite(radar: WebRadar, layer: Data, bounds: RadarBounds) async throws -> Data? {
-        guard let overlay = UIImage(data: layer) else { return nil }
+        guard let overlay = FrameLoader.decode(layer, maxPixels: 1600, isRadarLayer: true) else { return nil }
         let centre = CLLocationCoordinate2D(latitude: radar.latitude, longitude: radar.longitude)
         let span = 2 * (WebRadar.rangeKm + 10) * 1000
         let options = MKMapSnapshotter.Options()

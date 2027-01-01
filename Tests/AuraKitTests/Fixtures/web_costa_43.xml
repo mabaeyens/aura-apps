@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ISO-8859-15"?>
+<root id="FQXX43" nombre="Boletín meteorológico y marino para las zonas costeras de la Comunidad Autónoma de Canarias" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="prediccion_mar.xsd">
+  <origen>
+    <productor>Agencia Estatal de Meteorología - AEMET - Gobierno de España</productor>
+    <web> http://www.aemet.es</web>
+    <language>es</language>
+    <copyright>© AEMET. Autorizado el uso de la información y su reproducción citando a AEMET como autora de la misma.</copyright>
+    <nota_legal>http://www.aemet.es/es/nota_legal</nota_legal>
+    <elaborado>2027-01-01T12:00:00</elaborado>
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+  </origen>
+  <aviso id="A808" nombre="Avisos para Islas Canarias">
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+    <texto>En Lanzarote y afectando principalmente al norte de la isla, mar combinada del norte en torno a 4 m.</texto>
+  </aviso>
+  <situacion id="S808" nombre="Situación General Islas Canarias">
+    <analisis>2027-01-01T00:00:00</analisis>
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+    <texto>Extenso anticiclón al E de Azores, 1035, extendiéndose al N de África y atlántico subtropical, casi estacionario y sin cambios.</texto>
+  </situacion>
+  <prediccion>
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+    <zona id="8053810" nombre="Aguas costeras de La Palma">
+      <subzona id="8053810" nombre="Aguas costeras de La Palma">
+        <texto>En costa norte, E 5 arreciando a 6 mar adentro en costa noroeste. En costa sureste, NE 5 arreciando a 6 mar adentro. En ambas zonas, fuerte marejada. En costa este, E o NE 4 o 5 y marejada o fuerte marejada. En costa oeste, entre Punta Gorda y Fuencaliente, Variable 1 a 3 y marejadilla o rizada. Mar de fondo del N de 3 a 4 m disminuyendo a 2 a 3 m al final. Aguaceros ocasionales.</texto>
+      </subzona>
+    </zona>
+    <zona id="8053820" nombre="Aguas costeras de El Hierro">
+      <subzona id="8053820" nombre="Aguas costeras de El Hierro">
+        <texto>En costas norte y noroeste, NE 5 arreciando a 6 mar adentro y principalmente fuerte marejada. En costa este, N o NE 4 o 5 y marejada. En costa sur, temporalmente Variable 1 a 3 y marejadilla. Mar de fondo del N de 2 a 3 m. Aguaceros ocasionales.</texto>
+      </subzona>
+    </zona>
+    <zona id="8053830" nombre="Aguas costeras de Tenerife y La Gomera">
+      <subzona id="8053830" nombre="Aguas costeras de Tenerife y La Gomera">
+        <texto>Tenerife: En costa norte, NE 4 o 5 arreciando temporalmente a 6 mar adentro y marejada aumentando a fuerte marejada mar adentro. En costa este, NE 5 o 6 arreciando localmente a 7 en costa sureste durante la tarde y noche y principalmente fuerte marejada. En costa oeste, Variable 1 a 3 y rizada o marejadilla.&#13;
+ La Gomera: En costas oeste y noroeste, NE 5 o 6 y principalmente fuerte marejada. En costas este y sur, Variable 1 a 4 y rizada o marejadilla.&#13;
+ Canal entre islas: Variable 1 a 3. Rizada o marejadilla.&#13;
+ Norte de las islas: Mar de fondo del N de 2 a 3 m aumentando a 3 a 4 m al avanzar la tarde pero disminuyendo de nuevo a 2 a 3 m al final. &#13;
+ Todas las zonas: Aguaceros ocasionales.</texto>
+      </subzona>
+    </zona>
+    <zona id="8053840" nombre="Canal Anaga-Agaete">
+      <subzona id="8053840" nombre="Canal Anaga-Agaete">
+        <texto>NE 5 o 6 arreciando localmente a 7 al sur del canal durante la tarde y noche. Fuerte marejada disminuyendo a marejada al norte del canal al final. Al norte del canal, mar de fondo del N de 2 a 3 m aumentando a 3 a 4 m al avanzar la tarde pero disminuyendo de nuevo a 2 a 3 m al final. Aguaceros ocasionales.</texto>
+      </subzona>
+    </zona>
+    <zona id="8053550" nombre="Aguas costeras de Gran Canaria">
+      <subzona id="8053550" nombre="Aguas costeras de Gran Canaria">
+        <texto>NE 5 arreciando a 6 en costas oeste, este y sureste pero amainando a componente E 4 o 5 al avanzar la madrugada. Principalmente fuerte marejada disminuyendo a marejada al avanzar la madrugada. En costas suroeste durante la tarde y noche y en costa oeste al avanzar la madrugada, Variable 1 a 3 y rizada o marejadilla. Mar de fondo del N o NW de 2 a 3 m aumentando a 3 a 4 m al avanzar la tarde pero disminuyendo de nuevo a 2 a 3 m al final. Aguaceros ocasionales.</texto>
+      </subzona>
+    </zona>
+    <zona id="8053560" nombre="Canal de Jandía-La Isleta">
+      <subzona id="8053560" nombre="Canal de Jandía-La Isleta">
+        <texto>NE 5 o 6 amainando a 4 o 5 al avanzar la madrugada. Fuerte marejada disminuyendo a marejada al avanzar la madrugada. Mar de fondo del N o NW de 2 a 3 m aumentando a 3 a 4 m al avanzar la tarde pero disminuyendo de nuevo a 2 a 3 m al final. Aguaceros ocasionales al principio.</texto>
+      </subzona>
+    </zona>
+    <zona id="8053570" nombre="Aguas costeras de Lanzarote y Fuerteventura">
+      <subzona id="8053570" nombre="Aguas costeras de Lanzarote y Fuerteventura">
+        <texto>NE 5 o 6 amainando a 4 o 5 al avanzar la madrugada. Fuerte marejada disminuyendo a marejada al avanzar la madrugada. Mar de fondo del N o NW de 3 a 4 m disminuyendo a 2 a 3 m al final. Aguaceros ocasionales al principio.</texto>
+      </subzona>
+    </zona>
+  </prediccion>
+  <tendencia>
+    <inicio>2027-01-02T12:00:00</inicio>
+    <fin>2027-01-03T12:00:00</fin>
+    <texto>No se esperan condiciones de aviso en ninguna zona</texto>
+  </tendencia>
+</root>

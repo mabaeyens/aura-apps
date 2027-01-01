@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<root id="arn1" nombre="Predicción" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="bolemon.xsd">
+  <origen>
+    <productor>Agencia Estatal de Meteorología - AEMET - Gobierno de España</productor>
+    <web>http://www.aemet.es</web>
+    <tipo>Predicción de montaña</tipo>
+    <language>es</language>
+    <copyright>© AEMET. Autorizado el uso de la información y su reproducción citando a AEMET como autora de la misma.</copyright>
+    <nota_legal>http://www.aemet.es/es/nota_legal</nota_legal>
+  </origen>
+  <elaborado>2026-12-31T13:42:38</elaborado>
+  <validez_ini>2027-01-01T00:00:00</validez_ini>
+  <validez_fin>2027-01-02T00:00:00</validez_fin>
+  <seccion nombre="prediccion">
+    <apartado nombre="nubosidad">
+      <cabecera>Estado del cielo</cabecera>
+      <texto>Muy nuboso o cubierto. Visibilidad localmente reducida.</texto>
+    </apartado>
+    <apartado nombre="pcp">
+      <cabecera>Precipitaciones</cabecera>
+      <texto>Se esperan precipitaciones débiles o moderadas, más intensas y persistentes en la Jacetania y el Alto Gállego. Cota de nieve: en ascenso, de 900-1000 a 1700-1900 metros al final del día.</texto>
+    </apartado>
+    <apartado nombre="tormentas">
+      <cabecera>Tormentas</cabecera>
+      <texto>No se esperan.</texto>
+    </apartado>
+    <apartado nombre="temperatura">
+      <cabecera>Temperaturas</cabecera>
+      <texto>Sin apenas cambios salvo algunos ascensos ligeros de las máximas. Heladas débiles o moderadas, que podrán ser localmente fuertes en la alta montaña.</texto>
+    </apartado>
+    <apartado nombre="viento">
+      <cabecera>Viento</cabecera>
+      <texto>Soplarán vientos moderados o fuertes del oeste y noroeste, con rachas muy fuertes en cotas altas y zonas expuestas.</texto>
+    </apartado>
+  </seccion>
+  <seccion nombre="atmosferalibre">
+    <apartado nombre="isocero">
+      <cabecera>Altitud de la isoterma de 0 ºC en la atmósfera libre</cabecera>
+      <texto>1800 m</texto>
+    </apartado>
+    <apartado nombre="iso10">
+      <cabecera>Altitud de la isoterma de -10 ºC en la atmósfera libre</cabecera>
+      <texto>3900 m</texto>
+    </apartado>
+    <apartado nombre="v1500">
+      <cabecera>Viento en atmósfera libre a 1500 metros</cabecera>
+      <texto>W 40 km/h</texto>
+    </apartado>
+    <apartado nombre="v3000">
+      <cabecera>Viento en atmósfera libre a 3000 metros</cabecera>
+      <texto>NW 80 km/h</texto>
+    </apartado>
+  </seccion>
+  <seccion nombre="sensacion_termica">
+    <lugar nombre="Canfranc" altitud="1160 m">
+      <minima>1</minima>
+      <stminima>-1</stminima>
+      <maxima>3</maxima>
+      <stmaxima>3</stmaxima>
+    </lugar>
+    <lugar nombre="Refugio de Respomuso" altitud="2200 m">
+      <minima>-6</minima>
+      <stminima>-14</stminima>
+      <maxima>-1</maxima>
+      <stmaxima>-6</stmaxima>
+    </lugar>
+    <lugar nombre="Pico Bisaurín" altitud="2670 m">
+      <minima>-9</minima>
+      <stminima>-21</stminima>
+      <maxima>-2</maxima>
+      <stmaxima>-13</stmaxima>
+    </lugar>
+    <lugar nombre="Bielsa" altitud="990 m">
+      <minima>1</minima>
+      <stminima>1</stminima>
+      <maxima>4</maxima>
+      <stmaxima>2</stmaxima>
+    </lugar>
+    <lugar nombre="Refugio de Góriz" altitud="2215 m">
+      <minima>-5</minima>
+      <stminima>-15</stminima>
+      <maxima>1</maxima>
+      <stmaxima>-8</stmaxima>
+    </lugar>
+    <lugar nombre="Pico Aneto" altitud="3404 m">
+      <minima>-13</minima>
+      <stminima>-28</stminima>
+      <maxima>-5</maxima>
+      <stmaxima>-17</stmaxima>
+    </lugar>
+  </seccion>
+</root>

@@ -196,7 +196,7 @@ struct WatchRootView: View {
                             .refreshable {
                                 await manualRefresh()
                             }
-                            .environment(\.auraShowWarning) { pendingWarningINE = snapshot.ine }
+                            .environment(\.auraShowWarning, AuraAction { _ in pendingWarningINE = snapshot.ine })
                             // A tapped warning sign, here or on a complication: go to the warning card.
                             .task(id: pendingWarningINE) {
                                 guard pendingWarningINE == snapshot.ine else { return }

@@ -87,7 +87,7 @@ private struct HomeConditionBlock: View {
                     .skyText()
                     if let alert {
                         Spacer(minLength: 4)
-                        WarningLink(ine: snapshot.ine) { AvisoPill(level: alert.level) }
+                        WarningLink(ine: snapshot.ine) { AvisoPill(alert: alert, now: now) }
                     }
                 }
             }
@@ -121,7 +121,7 @@ private struct HomeLocationRow: View {
                 .skyText()
             Spacer(minLength: 4)
             if let alert = snapshot.activeAlert(at: now) {
-                WarningLink(ine: snapshot.ine) { AvisoPill(level: alert.level, iconOnly: compact) }
+                WarningLink(ine: snapshot.ine) { AvisoPill(alert: alert, now: now, iconOnly: compact) }
             }
         }
     }
@@ -142,25 +142,27 @@ private struct WarningLink<Content: View>: View {
     }
 }
 
-/// A small coloured pill flagging an active AEMET warning. `iconOnly` drops the word and the capsule for
+/// A small coloured pill flagging an AEMET warning, saying when it starts if it has not yet. `iconOnly` drops the word and the capsule for
 /// the bare level-tinted sign, so the smallest tiles keep room for the place name beside it.
 private struct AvisoPill: View {
-    let level: WeatherAlert.Level
+    let alert: WeatherAlert
+    let now: Date
     var iconOnly: Bool = false
 
     var body: some View {
         if iconOnly {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: alert.symbol(at: now))
                 .font(.caption).fontWeight(.bold)
-                .foregroundStyle(Palette.alert(level))
+                .foregroundStyle(Palette.alert(alert.level))
                 .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
         } else {
-            Label(auraString("aviso.label"), systemImage: "exclamationmark.triangle.fill")
+            Label(alert.startLabel(at: now)?.capitalized ?? auraString("aviso.label"),
+                  systemImage: alert.symbol(at: now))
                 .font(.caption2).fontWeight(.bold)
                 .labelStyle(HomeTightLabel())
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(Palette.alert(level), in: Capsule())
+                .background(Palette.alert(alert.level), in: Capsule())
         }
     }
 }
@@ -530,7 +532,7 @@ public struct AuraHomeLarge: View {
         .overlay(alignment: .topTrailing) {
             if let alert = snapshot.activeAlert(at: now) {
                 WarningLink(ine: snapshot.ine) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(systemName: alert.symbol(at: now))
                         .font(.title3).fontWeight(.bold)
                         .foregroundStyle(Palette.alert(alert.level))
                         .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)

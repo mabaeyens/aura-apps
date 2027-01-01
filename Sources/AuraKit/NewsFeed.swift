@@ -69,13 +69,19 @@ public enum NewsFeed {
     /// Parse one source's RSS payload into items, dropping any entry missing a title, a valid link or a
     /// parseable date (AEMET's *publicaciones* feed, for instance, has empty titles — excluded upstream,
     /// but this stays defensive).
+    /// Feed links are opened and fetched as they come, so only web addresses are taken.
+    private static func webURL(_ string: String) -> URL? {
+        guard let url = URL(string: string), ["http", "https"].contains(url.scheme?.lowercased()) else { return nil }
+        return url
+    }
+
     public static func parse(_ data: Data, source: NewsSource) -> [NewsItem] {
         let items = RSSParser().parse(data).compactMap { raw -> NewsItem? in
             let title = raw.title.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !title.isEmpty,
-                  let link = URL(string: raw.link.trimmingCharacters(in: .whitespacesAndNewlines)),
+                  let link = webURL(raw.link.trimmingCharacters(in: .whitespacesAndNewlines)),
                   let date = parseRFC822(raw.pubDate) else { return nil }
-            let image = raw.imageURL.flatMap { URL(string: $0) }
+            let image = raw.imageURL.flatMap { webURL($0) }
             return NewsItem(title: title, link: link, source: source, date: date, imageURL: image)
         }
         // Trim a chatty feed to its most recent entries (RTVE → 3, the daily bulletin plus the two before

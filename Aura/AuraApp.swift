@@ -31,6 +31,11 @@ struct AuraApp: App {
                     RadarService.pruneCache()
                     SurfaceAnalysisService.pruneCache()
                     SatelliteService.pruneCache()
+                    FrameLoader.pruneCache()
+                    CoastService.pruneCache()
+                    DiskCache.prune(prefix: "mountain-", olderThan: 7 * 24 * 60 * 60)
+                    // Longer, so there is something to show offline.
+                    DiskCache.prune(prefix: "sinobas-", olderThan: 30 * 24 * 60 * 60)
                     await AEMETService.refreshAllForWidgets(store.favorites)
                     // Also re-arm here, not just on `.background`: iOS cancels any pending BGTaskScheduler
                     // request outright when the user swipes the app away from the switcher, and that

@@ -189,7 +189,8 @@ public struct AEMETClient: Sendable {
             let data: Data
             let response: URLResponse
             do {
-                (data, response) = try await session.data(for: request)
+                (data, response) = try await session.data(for: request,
+                                                          delegate: apiKey == nil ? nil : KeyRedirectGuard())
             } catch {
                 let ns = error as NSError
                 Self.log.error("AEMET \(target, privacy: .public) transport error \(ns.domain, privacy: .public) \(ns.code, privacy: .public): \(ns.localizedDescription, privacy: .public)")
@@ -390,5 +391,16 @@ actor RequestPacer {
                 if wait > 0 { try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
             }
         }
+    }
+}
+
+/// A redirect carries the request's headers along, the key among them, so one that leaves AEMET's API host is
+/// not followed.
+final class KeyRedirectGuard: NSObject, URLSessionTaskDelegate {
+    static func allows(_ url: URL?) -> Bool { url?.scheme == "https" && url?.host == "opendata.aemet.es" }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(Self.allows(request.url) ? request : nil)
     }
 }

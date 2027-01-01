@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<root id="mad2" nombre="Predicción" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="bolemon.xsd">
+  <origen>
+    <productor>Agencia Estatal de Meteorología - AEMET - Gobierno de España</productor>
+    <web>http://www.aemet.es</web>
+    <tipo>Predicción de montaña</tipo>
+    <language>es</language>
+    <copyright>© AEMET. Autorizado el uso de la información y su reproducción citando a AEMET como autora de la misma.</copyright>
+    <nota_legal>http://www.aemet.es/es/nota_legal</nota_legal>
+  </origen>
+  <elaborado>2027-01-01T17:31:02</elaborado>
+  <validez_ini>2027-01-05T00:00:00</validez_ini>
+  <validez_fin>2027-01-06T00:00:00</validez_fin>
+  <seccion nombre="prediccion">
+    <apartado nombre="nubosidad">
+      <cabecera>Estado del cielo</cabecera>
+      <texto>Intervalos nubosos por la mañana, con nubosidad baja y visibilidad localmente reducida, tendiendo a poco nuboso.</texto>
+    </apartado>
+    <apartado nombre="pcp">
+      <cabecera>Precipitaciones</cabecera>
+      <texto>No se esperan.</texto>
+    </apartado>
+    <apartado nombre="tormentas">
+      <cabecera>Tormentas</cabecera>
+      <texto>No se esperan.</texto>
+    </apartado>
+    <apartado nombre="temperatura">
+      <cabecera>Temperaturas</cabecera>
+      <texto>Mínimas sin cambios o en ligero descenso. Máximas en ascenso. Heladas débiles en cotas altas.</texto>
+    </apartado>
+    <apartado nombre="viento">
+      <cabecera>Viento</cabecera>
+      <texto>Del noroeste y norte, flojo con intervalos moderados al inicio, más intenso en cotas altas.</texto>
+    </apartado>
+  </seccion>
+</root>

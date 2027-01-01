@@ -324,6 +324,8 @@ final class XMLNode {
 
         func parser(_ parser: XMLParser, didStartElement element: String, namespaceURI: String?,
                     qualifiedName: String?, attributes: [String: String]) {
+            // AEMET's files are a handful of levels deep; a far deeper one is not one of them.
+            guard stack.count < 64 else { return parser.abortParsing() }
             let node = XMLNode(name: element, attributes: attributes)
             if let parent = stack.last { parent.nodes.append(node) } else { root = node }
             stack.append(node)

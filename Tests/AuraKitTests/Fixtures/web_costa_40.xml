@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-15"?>
+<root id="FQXX40" nombre="Boletín meteorológico y marino para las zonas costeras de la Comunidad Autónoma de Galicia" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="prediccion_mar.xsd">
+  <origen>
+    <productor>Agencia Estatal de Meteorología - AEMET - Gobierno de España</productor>
+    <web> http://www.aemet.es</web>
+    <language>es</language>
+    <copyright>© AEMET. Autorizado el uso de la información y su reproducción citando a AEMET como autora de la misma.</copyright>
+    <nota_legal>http://www.aemet.es/es/nota_legal</nota_legal>
+    <elaborado>2027-01-01T12:00:00</elaborado>
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+  </origen>
+  <aviso id="A802" nombre="Avisos para Galicia ">
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+    <texto>Mar combinada del noroeste de 5 a 6 m aumentando temporalmente a 6 a 7 m. Viento de componente oeste de 50 a 61 km/h (fuerza 7) principalmente en el norte de Galicia, a partir de la madrugada, mar adentro al norte de Prior y en torno a Ortegal y Bares, viento del oeste o suroeste de 62 a 74 km/h (fuerza 8)</texto>
+  </aviso>
+  <situacion id="S802" nombre="Situación General Galicia">
+    <analisis>2027-01-01T00:00:00</analisis>
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+    <texto>Borrasca Eric sobre el Norte de Francia, 980, con frente asociado sobre el Cantábrico, desplazándose hacia el NW llegando al mar Báltico, sin cambios. Extenso anticiclón al N de Azores, 1040, desplazándose al SE de Azores y debilitándose a 1032.</texto>
+  </situacion>
+  <prediccion>
+    <inicio>2027-01-01T12:00:00</inicio>
+    <fin>2027-01-02T12:00:00</fin>
+    <zona id="8112710" nombre="Aguas costeras de Lugo">
+      <subzona id="8112710" nombre="Aguas costeras de Lugo">
+        <texto>W o SW 6 a 8, localmente W 9 mar adentro al principio, amainando a NW 4 o 5 al final. Gruesa, muy gruesa mar adentro. Mar de fondo del NW de 4 a 5 m, disminuyendo a en torno a 3 m al final. Fuertes aguaceros.</texto>
+      </subzona>
+    </zona>
+    <zona id="8111510" nombre="Aguas costeras de A Coruña">
+      <subzona id="8111510" nombre="Aguas costeras de A Coruña">
+        <texto> Norte de Vilán: W o SW 7 o 8, amainando a NW 4 o 5 al final. Gruesa o muy gruesa, marejada al final.&#13;
+ Sur de Vilán: W 6, localmente 7 en la madrugada, amainando a N 4 al final. Gruesa o fuerte marejada, marejada al final&#13;
+ Ambas zonas: Mar de fondo del NW de 4 a 5 m, aumentando de 5 a 6 m por la noche. Fuertes aguaceros.</texto>
+      </subzona>
+    </zona>
+    <zona id="8113610" nombre="Aguas costeras de Pontevedra">
+      <subzona id="8113610" nombre="Aguas costeras de Pontevedra">
+        <texto>W 5 o 6, localmente 7 mar adentro al final. Fuerte marejada, gruesa desde la madrugada. Mar de fondo del NW de 4 a 6 m disminuyendo a 4 a 5 m al final. Fuertes aguaceros.</texto>
+      </subzona>
+    </zona>
+  </prediccion>
+  <tendencia>
+    <inicio>2027-01-02T12:00:00</inicio>
+    <fin>2027-01-03T12:00:00</fin>
+    <texto>Se esperan condiciones de aviso en: Aguas costeras de A Coruña, Aguas costeras de Lugo, Aguas costeras de Pontevedra</texto>
+  </tendencia>
+</root>

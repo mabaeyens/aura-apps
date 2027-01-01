@@ -129,6 +129,7 @@ extension WeatherSnapshot {
             return self
         }
         dict["alert"] = alertObj
+        dict["alerts"] = nil
         guard let patched = try? JSONSerialization.data(withJSONObject: dict),
               let copy = try? JSONDecoder().decode(WeatherSnapshot.self, from: patched) else {
             return self

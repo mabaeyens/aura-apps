@@ -97,63 +97,120 @@ public struct RadarBounds: Sendable, Hashable {
     public let south: Double
     public let east: Double
     public let north: Double
+
+    public init(west: Double, south: Double, east: Double, north: Double) {
+        self.west = west; self.south = south; self.east = east; self.north = north
+    }
 }
 
 // MARK: - Satellite
 
-/// One hourly infrared satellite picture (EUMETSAT, published by AEMET).
+/// The satellite pictures AEMET publishes. The raw value is the product code in the file name.
+public enum SatelliteChannel: String, Sendable, CaseIterable, Identifiable {
+    case infrared = "s93g"
+    case visible = "s92g"
+    case airMasses = "s91g"
+
+    /// Where the reader's choice is kept.
+    public static let storageKey = "satelliteChannel"
+
+    public var id: String { rawValue }
+
+    public var title: String { auraString("satellite.channel.\(key)") }
+
+    /// One line on what the colours or shades mean.
+    public var note: String { auraString("satellite.channel.\(key).note") }
+
+    private var key: String {
+        switch self {
+        case .infrared: return "infrared"
+        case .visible: return "visible"
+        case .airMasses: return "airMasses"
+        }
+    }
+}
+
+/// One hourly satellite picture (EUMETSAT, published by AEMET).
 public struct SatelliteSlot: Sendable, Hashable {
     public let time: Date
     public let file: String
 
     /// The picture of the current hour and the three before it, newest first: the latest hours take a while
     /// to be published.
-    public static func candidates(at date: Date = Date()) -> [SatelliteSlot] {
+    public static func candidates(at date: Date = Date(),
+                                  channel: SatelliteChannel = .infrared) -> [SatelliteSlot] {
+        slots(back: 0...3, from: date, channel: channel)
+    }
+
+    /// Every hour of the last day, oldest first. The visible channel has no night pictures, so some of these
+    /// are not published.
+    public static func history(at date: Date = Date(),
+                               channel: SatelliteChannel = .infrared) -> [SatelliteSlot] {
+        slots(back: 0...23, from: date, channel: channel).reversed()
+    }
+
+    private static func slots(back hours: ClosedRange<Int>, from date: Date,
+                              channel: SatelliteChannel) -> [SatelliteSlot] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
         let hour = Date(timeIntervalSince1970: (date.timeIntervalSince1970 / 3600).rounded(.down) * 3600)
-        return (0...3).map { back in
+        return hours.map { back in
             let time = hour.addingTimeInterval(Double(-back) * 3600)
             let parts = calendar.dateComponents([.year, .month, .day, .hour], from: time)
             let stamp = String(format: "%04d%02d%02d%02d00", parts.year ?? 0, parts.month ?? 0,
                                parts.day ?? 0, parts.hour ?? 0)
-            return SatelliteSlot(time: time, file: "\(stamp)_s93g.jpg")
+            return SatelliteSlot(time: time, file: "\(stamp)_\(channel.rawValue).jpg")
         }
     }
 }
 
 // MARK: - Surface charts
 
-/// One chart of AEMET's 12 UTC run: the analysis itself (valid 12 UTC) or its 12-hour forecast (valid at
-/// the following 00 UTC). There is no 00 UTC analysis on the website.
+/// One chart of AEMET's 12 UTC run: the analysis itself (valid 12 UTC) or a forecast from it, 12 to 48 hours
+/// ahead. There is no 00 UTC analysis on the website.
 public struct SurfaceChart: Sendable, Hashable {
     public let validTime: Date
     public let isForecast: Bool
     public let file: String
 
-    /// Charts worth showing at `date`, best first: the newest valid time that is not in the future. Today's
-    /// analysis is published a couple of hours after 12 UTC, so the next ones in the list cover the gap.
-    public static func candidates(at date: Date = Date()) -> [SurfaceChart] {
+    /// Hours after the run, with the end of the file name the website gives each.
+    private static let leads: [(hours: Int, suffix: String)] = [
+        (0, "ww_gpx0a200"), (12, "ww_g1x0a212"), (24, "ww_g1x0a2d1"), (36, "ww_g1x0a2c1"), (48, "ww_g1x0a2d2"),
+    ]
+
+    private static var utc: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
-        let midnight = calendar.startOfDay(for: date)
-        let noon = midnight.addingTimeInterval(12 * 3600)
-        let day: TimeInterval = 24 * 3600
-        let yesterdayNoon = noon.addingTimeInterval(-day)
+        return calendar
+    }
 
-        func chart(run: Date, lead: Int) -> SurfaceChart {
-            let parts = calendar.dateComponents([.year, .month, .day, .hour], from: run)
-            let stamp = String(format: "%04d%02d%02d%02d", parts.year ?? 0, parts.month ?? 0,
-                               parts.day ?? 0, parts.hour ?? 0)
-            let suffix = lead == 0 ? "ww_gpx0a200" : "ww_g1x0a212"
-            return SurfaceChart(validTime: run.addingTimeInterval(Double(lead) * 3600), isForecast: lead > 0,
-                                file: "\(stamp)+\(String(format: "%03d", lead))_\(suffix).gif")
-        }
+    private static func chart(run: Date, lead: Int, suffix: String) -> SurfaceChart {
+        let parts = utc.dateComponents([.year, .month, .day, .hour], from: run)
+        let stamp = String(format: "%04d%02d%02d%02d", parts.year ?? 0, parts.month ?? 0,
+                           parts.day ?? 0, parts.hour ?? 0)
+        return SurfaceChart(validTime: run.addingTimeInterval(Double(lead) * 3600), isForecast: lead > 0,
+                            file: "\(stamp)+\(String(format: "%03d", lead))_\(suffix).gif")
+    }
 
-        let midnightForecast = chart(run: yesterdayNoon, lead: 12)
-        let previousAnalysis = chart(run: yesterdayNoon, lead: 0)
-        var result = [midnightForecast, previousAnalysis]
-        if date >= noon { result.insert(chart(run: noon, lead: 0), at: 0) }
+    /// The 12 UTC runs that may be on the website at `date`, newest first. Today's is published a couple of
+    /// hours after 12 UTC, so the previous one covers the gap.
+    public static func runs(at date: Date = Date()) -> [Date] {
+        let noon = utc.startOfDay(for: date).addingTimeInterval(12 * 3600)
+        let yesterdayNoon = noon.addingTimeInterval(-24 * 3600)
+        return date >= noon ? [noon, yesterdayNoon] : [yesterdayNoon]
+    }
+
+    /// The analysis of a run and its four forecasts, in time order.
+    public static func sequence(run: Date) -> [SurfaceChart] {
+        leads.map { chart(run: run, lead: $0.hours, suffix: $0.suffix) }
+    }
+
+    /// Charts worth showing at `date`, best first: the newest valid time that is not in the future.
+    public static func candidates(at date: Date = Date()) -> [SurfaceChart] {
+        let runs = runs(at: date)
+        let previous = sequence(run: runs[runs.count - 1])
+        var result = [previous[1], previous[0]]   // the 00 UTC forecast, then yesterday's analysis
+        if runs.count > 1 { result.insert(sequence(run: runs[0])[0], at: 0) }
         return result
     }
 }
@@ -212,6 +269,11 @@ extension AEMETWebClient {
 
     /// The newest frame of every radar that is currently publishing.
     public func radarFrames() async throws -> [String: RadarFrameRef] {
+        try await radarTimeline().compactMapValues(\.last)
+    }
+
+    /// The recent frames of every radar (about four hours, one every ten minutes), oldest first.
+    public func radarTimeline() async throws -> [String: [RadarFrameRef]] {
         // The radar named in the path does not narrow the answer: it lists all of them.
         try Self.parseRadarTimeline(await data("\(Self.host)/es/api-eltiempo/radar/timeline/PPI/TJV"))
     }
@@ -234,7 +296,7 @@ extension AEMETWebClient {
         return file
     }
 
-    static func parseRadarTimeline(_ data: Data) throws -> [String: RadarFrameRef] {
+    static func parseRadarTimeline(_ data: Data) throws -> [String: [RadarFrameRef]] {
         struct Product: Decodable {
             struct Element: Decodable {
                 let radar: String
@@ -248,13 +310,13 @@ extension AEMETWebClient {
             enum CodingKeys: String, CodingKey { case elements = "Elementos" }
         }
         let formatter = ISO8601DateFormatter()
-        var latest: [String: RadarFrameRef] = [:]
+        var frames: [String: [Date: RadarFrameRef]] = [:]
         for element in try JSONDecoder().decode([Product].self, from: data).flatMap(\.elements) {
             guard let time = formatter.date(from: element.time) else { continue }
-            if let known = latest[element.radar], known.time >= time { continue }
-            latest[element.radar] = RadarFrameRef(radar: element.radar, time: time, file: element.file)
+            frames[element.radar, default: [:]][time] =
+                RadarFrameRef(radar: element.radar, time: time, file: element.file)
         }
-        return latest
+        return frames.mapValues { $0.values.sorted { $0.time < $1.time } }
     }
 
     static func parseRadarBounds(_ data: Data) throws -> RadarBounds {

@@ -44,7 +44,7 @@ extension EnvironmentValues {
     }
 }
 
-private struct AuraCard<Content: View>: View {
+struct AuraCard<Content: View>: View {
     let size: AuraSize
     @ViewBuilder var content: Content
     // The scrim adapts to the sky: bright skies get the full lift, skies already dark (night, rain,
@@ -79,7 +79,7 @@ private struct AuraCard<Content: View>: View {
     }
 }
 
-private extension View {
+extension View {
     /// A small uppercase section label, like Apple Weather's "HOURLY FORECAST".
     func auraSectionTitle(_ text: String, _ size: AuraSize) -> some View {
         VStack(alignment: .leading, spacing: size == .phone ? 8 : 5) {
@@ -120,6 +120,18 @@ public struct AuraForecastStack: View {
     /// Optional Noticias stream, fetched and passed by the app. Empty on the Watch and until it loads,
     /// so the news card simply doesn't appear.
     private let news: [NewsItem]
+    #if os(iOS)
+    /// Set by the app for a town on the sea.
+    private var beach: AuraBeachInfo?
+    private var coast: (coast: Coast, bulletin: CoastalBulletin)?
+
+    public func coastal(beach: AuraBeachInfo?, coast: Coast?, bulletin: CoastalBulletin?) -> AuraForecastStack {
+        var stack = self
+        stack.beach = beach
+        if let coast, let bulletin { stack.coast = (coast, bulletin) }
+        return stack
+    }
+    #endif
     /// When > 0, the hero is stretched to fill this height (one screen) so every forecast card falls
     /// **below the fold**: the first screen is just the clean sky, landscape and editorial text, and the
     /// cards are revealed on scroll. The apps pass their scroll viewport height; `aura-render` leaves it 0
@@ -165,12 +177,13 @@ public struct AuraForecastStack: View {
         // the hero can never disagree with the strip. See `WeatherSnapshot.resolved(at:)`.
         let snapshot = snapshot.resolved(at: now)
         return VStack(alignment: .leading, spacing: size.stackSpacing) {
-            AuraHeroCard(snapshot: snapshot, size: size, now: now, keyNotice: KeyNotice.current(now: now))
+            AuraHeroCard(snapshot: snapshot, size: size, now: now)
                 // Push the cards below the fold: on a real screen the hero fills the first viewport so the
                 // clean sky + landscape read on their own; 0 (aura-render) keeps the hero its natural height.
                 .frame(minHeight: heroFillHeight > 0 ? heroFillHeight : nil, alignment: .top)
             if let alert = snapshot.activeAlert(at: now) {
-                AuraAlertCard(alert: alert, size: size).id(Self.warningAnchor)
+                AuraAlertCard(alert: alert, size: size, now: now, later: snapshot.warnings.worseLater(at: now))
+                    .id(Self.warningAnchor)
             }
             // Re-anchor the strip to the real current hour: a snapshot served from cache must still
             // start at "now", not at the hour it was built.
@@ -224,6 +237,8 @@ public struct AuraForecastStack: View {
             }
             #if os(iOS)
             if let national { AuraNationalCard(national: national, size: size, now: now) }
+            if let beach { AuraBeachCard(beach: beach, size: size, now: now) }
+            if let coast { AuraCoastCard(coast: coast.coast, bulletin: coast.bulletin, size: size) }
             #endif
             if !news.isEmpty { AuraNewsCard(items: news, size: size, now: now) }
             // Every third-party source present is credited alongside AEMET (each is CC-BY, which requires
@@ -237,7 +252,10 @@ public struct AuraForecastStack: View {
                 .padding(.top, size == .phone ? 4 : 2)
             // When this snapshot was actually built, so a stuck or stale screen (Watch away from the
             // phone, a background refresh that silently failed) is visible instead of looking current.
-            Text(auraString("stack.updatedAt", AuraTime.stamp(snapshot.updated)))
+            // AEMET's reuse terms ask for the date of the data, which is not the time it was fetched.
+            Text([snapshot.issued.map { auraString("stack.issuedAt", AuraTime.stamp($0, now: now)) },
+                  auraString("stack.updatedAt", AuraTime.stamp(snapshot.updated))]
+                .compactMap { $0 }.joined(separator: " · "))
                 .auraFont(size == .phone ? 12 : 9, relativeTo: .caption, weight: .regular)
                 .foregroundStyle(.white.opacity(0.45))
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -267,17 +285,15 @@ public struct AuraHeroCard: View {
     let now: Date
     /// The key line shown under the conditions, or nil. Read once at init (one Keychain read per rebuild,
     /// not per body pass); injectable so previews can show each state.
-    let keyNotice: String?
 
-    public init(snapshot: WeatherSnapshot, size: AuraSize, now: Date = Date(),
-                keyNotice: String? = KeyNotice.current()) {
-        self.snapshot = snapshot; self.size = size; self.now = now; self.keyNotice = keyNotice
+    public init(snapshot: WeatherSnapshot, size: AuraSize, now: Date = Date()) {
+        self.snapshot = snapshot; self.size = size; self.now = now
     }
 
     private func warningSign(_ alert: WeatherAlert) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "exclamationmark.triangle.fill")
-            Text(alert.shortLabel)
+            Image(systemName: alert.symbol(at: now))
+            Text([alert.shortLabel, alert.startLabel(at: now)].compactMap { $0 }.joined(separator: " · "))
         }
         .auraFont(size.bodySize - (size == .phone ? 4 : 3), relativeTo: .title3, weight: .semibold)
         .foregroundStyle(Palette.alert(alert.level))
@@ -336,27 +352,12 @@ public struct AuraHeroCard: View {
             // tappable aviso card below the fold; here it is a glance.
             if let alert = snapshot.activeAlert(at: now) {
                 if let showWarning {
-                    Button(action: showWarning) { warningSign(alert) }
+                    Button { showWarning(()) } label: { warningSign(alert) }
                         .buttonStyle(.plain)
                         .accessibilityHint(auraString("aviso.show.a11y"))
                 } else {
                     warningSign(alert)
                 }
-            }
-
-            // The AEMET key is expired, rejected or about to expire: say so right under the conditions (below the
-            // aviso, if there is one), where every user looks, in the aviso's small block style.
-            if let keyText = keyNotice {
-                HStack(spacing: 6) {
-                    Image(systemName: "key.fill")
-                    Text(keyText)
-                }
-                .auraFont(size.bodySize - (size == .phone ? 4 : 3), relativeTo: .title3, weight: .semibold)
-                .foregroundStyle(Palette.alert(.naranja))
-                .padding(.horizontal, size == .phone ? 12 : 8)
-                .padding(.vertical, size == .phone ? 6 : 4)
-                .background(.black.opacity(0.30), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .padding(.top, size == .phone ? 4 : 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1586,6 +1587,46 @@ private struct UVHourStrip: View {
 
 /// A fetched radar frame plus the context the card shows around it. Not stored in `WeatherSnapshot` (its
 /// image bytes would bloat the cached/Watch-synced snapshot) — the app fetches and passes it separately.
+/// The maps that can be opened full screen.
+public enum AuraMapKind: String, Identifiable, Sendable {
+    case radar, satellite, surface
+
+    public var id: String { rawValue }
+}
+
+public extension EnvironmentValues {
+    /// Opens a map full screen. Nil where there is no viewer (the Watch, rendered pictures).
+    @Entry var auraOpenMap: AuraAction<AuraMapKind>? = nil
+}
+
+/// Makes a card's picture open the viewer, with a corner mark that says so.
+private struct OpensMap: ViewModifier {
+    let kind: AuraMapKind
+    @Environment(\.auraOpenMap) private var openMap
+
+    func body(content: Content) -> some View {
+        if let openMap {
+            content
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(7)
+                        .background(.black.opacity(0.55), in: Circle())
+                        .padding(8)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { openMap(kind) }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(auraString("viewer.open.a11y"))
+                .accessibilityAction { openMap(kind) }
+        } else {
+            content
+        }
+    }
+}
+
 public struct AuraRadarInfo {
     public let image: Image
     /// Radar site name, e.g. "Madrid".
@@ -1619,7 +1660,8 @@ public struct AuraRadarCard: View {
                     .frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: max(size.cardCorner - 8, 6),
                                                 style: .continuous))
-                dbzLegend
+                    .modifier(OpensMap(kind: .radar))
+                AuraRadarLegend(websiteScale: radar.websiteScale, size: size)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(subtitle)
                         .auraFont(size.smallSize, relativeTo: .callout)
@@ -1650,9 +1692,19 @@ public struct AuraRadarCard: View {
     private var rangeLine: String {
         auraString("radar.rangeLine", Self.rangeKm)
     }
+}
+
+/// The radar's colour ramp, from light rain to hail, with words for the intensities.
+public struct AuraRadarLegend: View {
+    let websiteScale: Bool
+    let size: AuraSize
+
+    public init(websiteScale: Bool, size: AuraSize) {
+        self.websiteScale = websiteScale; self.size = size
+    }
 
     private var scaleColors: [Color] {
-        if radar.websiteScale {
+        if websiteScale {
             return [Color(red: 0.00, green: 0.00, blue: 0.99),
                     Color(red: 0.00, green: 0.99, blue: 0.99),
                     Color(red: 0.00, green: 0.75, blue: 0.00),
@@ -1669,7 +1721,7 @@ public struct AuraRadarCard: View {
 
     /// The dBZ intensity ramp AEMET burns into the frame, spelled out from light to hail, with
     /// plain-Spanish rain-intensity labels so the colours mean something without opening a manual.
-    private var dbzLegend: some View {
+    public var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(LinearGradient(colors: scaleColors, startPoint: .leading, endPoint: .trailing))
@@ -1689,23 +1741,29 @@ public struct AuraRadarCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(auraString("radar.intensityScale"))
-        .accessibilityValue(auraString(radar.websiteScale ? "radar.intensityValue.blue" : "radar.intensityValue"))
+        .accessibilityValue(auraString(websiteScale ? "radar.intensityValue.blue" : "radar.intensityValue"))
     }
 }
 
 // MARK: - Satellite
 
-/// The latest infrared satellite picture and the time it was taken. Kept out of `WeatherSnapshot`, like radar.
+/// The latest satellite picture of the chosen channel. Kept out of `WeatherSnapshot`, like radar.
 public struct AuraSatelliteInfo {
-    public let image: Image
-    public let time: Date
-    public init(image: Image, time: Date) {
-        self.image = image; self.time = time
+    public let channel: SatelliteChannel
+    /// Nil when this channel has nothing to show; the card stays, so another can be chosen.
+    public let image: Image?
+    /// When the picture was taken.
+    public let time: Date?
+    public let select: @MainActor (SatelliteChannel) -> Void
+
+    public init(channel: SatelliteChannel, image: Image?, time: Date?,
+                select: @escaping @MainActor (SatelliteChannel) -> Void) {
+        self.channel = channel; self.image = image; self.time = time; self.select = select
     }
 }
 
 #if os(iOS)
-/// Clouds over Europe, the Atlantic and North Africa, as the satellite sees them in infrared. iOS only.
+/// Clouds over Europe, the Atlantic and North Africa from the satellite, in the channel of choice. iOS only.
 public struct AuraSatelliteCard: View {
     let satellite: AuraSatelliteInfo
     let size: AuraSize
@@ -1718,16 +1776,37 @@ public struct AuraSatelliteCard: View {
     public var body: some View {
         AuraCard(size: size) {
             VStack(alignment: .leading, spacing: size == .phone ? 9 : 5) {
-                AuraZoomableImage(image: satellite.image, aspect: 1,
-                                  cornerRadius: max(size.cardCorner - 8, 6))
-                    .accessibilityLabel(auraString("card.satellite.a11y"))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(subtitle)
+                Picker(auraString("viewer.channel.picker"),
+                       selection: Binding(get: { satellite.channel }, set: { satellite.select($0) })) {
+                    ForEach(SatelliteChannel.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .environment(\.colorScheme, .dark)
+                if let image = satellite.image {
+                    image
+                        .resizable()
+                        .aspectRatio(1, contentMode: .fit)
+                        .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: max(size.cardCorner - 8, 6),
+                                                    style: .continuous))
+                        .accessibilityLabel(auraString("card.satellite.a11y"))
+                        .modifier(OpensMap(kind: .satellite))
+                } else {
+                    Text(auraString("viewer.failed"))
                         .auraFont(size.smallSize, relativeTo: .callout)
-                        .foregroundStyle(.white.opacity(0.65))
-                    Text(auraString("satellite.hint"))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(maxWidth: .infinity, minHeight: 80)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    if let time = satellite.time {
+                        Text(subtitle(for: time))
+                            .auraFont(size.smallSize, relativeTo: .callout)
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
+                    Text(satellite.channel.note)
                         .auraFont(size.smallSize - 1, relativeTo: .callout)
                         .foregroundStyle(.white.opacity(0.5))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -1735,12 +1814,12 @@ public struct AuraSatelliteCard: View {
     }
 
     /// "Infrarrojo de las 16:00 UTC · hace 25 min".
-    private var subtitle: String {
-        let minutes = Int(now.timeIntervalSince(satellite.time) / 60)
+    private func subtitle(for time: Date) -> String {
+        let minutes = Int(now.timeIntervalSince(time) / 60)
         let age = minutes <= 0 ? auraString("rel.now")
             : minutes < 120 ? auraString("rel.minsAgo", minutes)
             : auraString("rel.hoursAgo", minutes / 60)
-        return auraString("satellite.subtitle", Self.utcTime.string(from: satellite.time), age)
+        return auraString("satellite.subtitle", satellite.channel.title, Self.utcTime.string(from: time), age)
     }
 
     private static let utcTime: DateFormatter = {
@@ -1770,8 +1849,8 @@ public struct AuraSurfaceInfo {
 
 #if os(iOS)
 /// The synoptic surface analysis: isobars, pressure centres and fronts over Europe and the North
-/// Atlantic — the big-picture map behind the local forecast. Pinch to zoom and pan inline (pan only once
-/// zoomed, so a fit-scale drag still scrolls the page); a legend button opens the symbols sheet. iOS only:
+/// Atlantic — the big-picture map behind the local forecast. A tap opens it in the map viewer; a legend
+/// button opens the symbols sheet. iOS only:
 /// the heavy image doesn't belong on the Watch or in a widget, so this card and its sheet are iOS-scoped.
 public struct AuraSurfaceCard: View {
     let surface: AuraSurfaceInfo
@@ -1810,9 +1889,13 @@ public struct AuraSurfaceCard: View {
     }
 
     private var map: some View {
-        AuraZoomableImage(image: surface.image, aspect: Self.mapAspect,
-                          cornerRadius: max(size.cardCorner - 8, 6))
+        Color.clear
+            .aspectRatio(Self.mapAspect, contentMode: .fit)
+            .overlay { surface.image.resizable().scaledToFill() }
+            .clipShape(RoundedRectangle(cornerRadius: max(size.cardCorner - 8, 6), style: .continuous))
+            .accessibilityElement()
             .accessibilityLabel(auraString("card.surface.a11y"))
+            .modifier(OpensMap(kind: .surface))
     }
 
     private var legendButton: some View {
@@ -1845,100 +1928,6 @@ public struct AuraSurfaceCard: View {
         return f
     }()
     private static func utcHour(_ date: Date) -> String { utcHourFormatter.string(from: date) }
-}
-
-/// A map or picture in a box of fixed shape (so the stack lays out before it draws) that can be pinched,
-/// double-tapped and, once zoomed, panned. At fit scale a vertical drag still scrolls the page.
-private struct AuraZoomableImage: View {
-    let image: Image
-    let aspect: CGFloat
-    let cornerRadius: CGFloat
-
-    /// Committed zoom/pan, plus the live gesture deltas layered on top until each gesture ends.
-    @State private var scale: CGFloat = 1
-    @State private var liveScale: CGFloat = 1
-    @State private var offset: CGSize = .zero
-    @State private var liveOffset: CGSize = .zero
-
-    private static let minScale: CGFloat = 1
-    private static let maxScale: CGFloat = 5
-
-    private var effectiveScale: CGFloat {
-        min(Self.maxScale, max(Self.minScale, scale * liveScale))
-    }
-
-    var body: some View {
-        Color.clear
-            .aspectRatio(aspect, contentMode: .fit)
-            .overlay {
-                GeometryReader { geo in
-                    let eff = effectiveScale
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .scaleEffect(eff)
-                        .offset(clampedOffset(in: geo.size, scale: eff))
-                        .gesture(magnify(in: geo.size))
-                        // Pan exists only once zoomed, so at fit scale a vertical drag reaches the ScrollView.
-                        .auraPanGesture(scale > 1, pan(in: geo.size))
-                        .onTapGesture(count: 2) {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                                if scale > Self.minScale { resetZoom() } else { scale = 2.5 }
-                            }
-                        }
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .contentShape(Rectangle())
-    }
-
-    private func magnify(in size: CGSize) -> some Gesture {
-        MagnifyGesture()
-            .onChanged { value in liveScale = value.magnification }
-            .onEnded { value in
-                scale = min(Self.maxScale, max(Self.minScale, scale * value.magnification))
-                liveScale = 1
-                offset = scale <= Self.minScale ? .zero : clamp(offset, in: size, scale: scale)
-            }
-    }
-
-    private func pan(in size: CGSize) -> some Gesture {
-        DragGesture()
-            .onChanged { value in liveOffset = value.translation }
-            .onEnded { value in
-                offset = clamp(CGSize(width: offset.width + value.translation.width,
-                                      height: offset.height + value.translation.height),
-                               in: size, scale: effectiveScale)
-                liveOffset = .zero
-            }
-    }
-
-    private func resetZoom() {
-        scale = 1; liveScale = 1; offset = .zero; liveOffset = .zero
-    }
-
-    /// The live (committed + in-flight) offset, clamped so the zoomed picture's edges never leave the frame.
-    private func clampedOffset(in size: CGSize, scale: CGFloat) -> CGSize {
-        clamp(CGSize(width: offset.width + liveOffset.width,
-                     height: offset.height + liveOffset.height),
-              in: size, scale: scale)
-    }
-
-    private func clamp(_ o: CGSize, in size: CGSize, scale: CGFloat) -> CGSize {
-        let maxX = max(0, size.width  * (scale - 1) / 2)
-        let maxY = max(0, size.height * (scale - 1) / 2)
-        return CGSize(width: min(max(o.width, -maxX), maxX),
-                      height: min(max(o.height, -maxY), maxY))
-    }
-}
-
-/// Attach a pan gesture only while `active`, so at fit scale the map passes vertical drags to the outer
-/// ScrollView. `highPriorityGesture` (not `.gesture`) so, once zoomed, the pan wins over the ScrollView.
-private extension View {
-    @ViewBuilder func auraPanGesture<G: Gesture>(_ active: Bool, _ gesture: G) -> some View {
-        if active { highPriorityGesture(gesture) } else { self }
-    }
 }
 
 /// The symbols explainer for the surface map: a title, a one-line intro, a row per symbol with a drawn
@@ -2539,7 +2528,11 @@ public struct AuraNewsCard: View {
 public struct AuraAlertCard: View {
     let alert: WeatherAlert
     let size: AuraSize
-    public init(alert: WeatherAlert, size: AuraSize) { self.alert = alert; self.size = size }
+    let now: Date
+    let later: WeatherAlert?
+    public init(alert: WeatherAlert, size: AuraSize, now: Date = Date(), later: WeatherAlert? = nil) {
+        self.alert = alert; self.size = size; self.now = now; self.later = later
+    }
 
     public var body: some View {
         // The aviso is always shown in full — its text is short and it matters, so it no longer hides
@@ -2548,13 +2541,18 @@ public struct AuraAlertCard: View {
         let headerText = alert.phenomenon ?? alert.event
         return VStack(alignment: .leading, spacing: size == .phone ? 8 : 6) {
             HStack(spacing: size == .phone ? 9 : 6) {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(systemName: alert.symbol(at: now))
                     .auraFont(size.iconSize, relativeTo: .title2)
                 Text(headerText)
                     .auraFont(size.bodySize - 1, relativeTo: .title3, weight: .semibold)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 3) {
+                if let moment = alert.startMoment(at: now) {
+                    Text(auraString("aviso.starts", moment))
+                        .auraFont(size.bodySize - 2, relativeTo: .title3, weight: .semibold)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 if alert.event != headerText {
                     Text(alert.event)
                         .auraFont(size.bodySize - 2, relativeTo: .title3)
@@ -2571,6 +2569,13 @@ public struct AuraAlertCard: View {
                         .auraFont(size.bodySize - 3, relativeTo: .title3, weight: .medium)
                         .opacity(0.9)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if let later, let moment = later.startMoment(at: now) {
+                    Label(auraString("aviso.later", later.level.rawValue, later.phenomenon ?? later.event, moment),
+                          systemImage: "exclamationmark.triangle")
+                        .auraFont(size.bodySize - 3, relativeTo: .title3, weight: .semibold)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 4)
                 }
             }
         }

@@ -192,6 +192,8 @@ struct HelpView: View {
         Section {
             iconRow("line.3.horizontal",   auraString("help.icon.menu.title"), auraString("help.icon.menu.body"))
             iconRow("text.alignleft",      auraString("card.forecast.title"), auraString("help.icon.forecast.body"))
+            iconRow("mountain.2",          auraString("mountain.title"), auraString("help.icon.mountain.body"))
+            iconRow("tornado",             auraString("sinobas.title"), auraString("help.icon.sinobas.body"))
             iconRow("mappin.and.ellipse",  auraString("locations.title"), auraString("help.icon.locations.body"))
             iconRow("gearshape",           auraString("settings.title"), auraString("help.icon.settings.body"))
             iconRow("questionmark.circle", auraString("help.title"), auraString("help.icon.help.body"))

@@ -1,10 +1,10 @@
 import Foundation
 
-/// The line the hero shows when the AEMET key needs attention: already expired or rejected by AEMET, or about
-/// to expire. AEMET keys now last 3 months, so every user meets this, and it has to be visible without opening
-/// Ajustes. Pure so the wording and thresholds can be tested.
+/// The line Ajustes shows when the AEMET key needs attention: already expired or rejected by AEMET, or about
+/// to expire. The key is optional, so this stays out of the weather screen. Pure so the wording and thresholds
+/// can be tested.
 public enum KeyNotice {
-    /// How far ahead of the expiry the hero starts to warn.
+    /// How far ahead of the expiry the notice starts.
     public static let warningWindow: TimeInterval = 7 * 86_400
 
     /// The text to show, or nil when the key is fine (or there is no key; that case has its own banner).

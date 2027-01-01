@@ -31,7 +31,12 @@ struct FreshnessView: View {
             }
 
             Section {
-                row("newspaper",       auraString("freshness.news.title"),    auraString("freshness.news.body"))
+                row("beach.umbrella",  auraString("freshness.coast.title"),   auraString("freshness.coast.body"))
+                row("mountain.2",      auraString("mountain.title"),          auraString("freshness.mountain.body"))
+                row("tornado",         auraString("sinobas.title"),           auraString("freshness.sinobas.body"))
+                if NewsService.isEnabled {
+                    row("newspaper",       auraString("freshness.news.title"),    auraString("freshness.news.body"))
+                }
                 row("arrow.clockwise", auraString("freshness.refresh.title"), auraString("freshness.refresh.body"))
             } header: {
                 Text(auraString("freshness.section.app"))

@@ -10,6 +10,14 @@ enum NewsService {
     private static let ttl: TimeInterval = 30 * 60
     private static let limit = 20
 
+    /// The reader's switch for the news card, in Settings.
+    static let enabledKey = "showNews"
+
+    /// On unless switched off. Read with `bool(forKey:)` so a launch argument can override it too.
+    static var isEnabled: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) == nil || UserDefaults.standard.bool(forKey: enabledKey)
+    }
+
     private static var cacheURL: URL {
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         return dir.appendingPathComponent("news.json")
@@ -18,6 +26,11 @@ enum NewsService {
     /// The merged headline stream, served from a ≤30-min disk cache or fetched fresh. Returns whatever it
     /// has (possibly stale, possibly empty) rather than throwing — a miss simply drops the news card.
     static func latest(force: Bool = false) async -> [NewsItem] {
+        // Off means off: no request to any feed, and nothing kept from before.
+        guard isEnabled else {
+            try? FileManager.default.removeItem(at: cacheURL)
+            return []
+        }
         if !force, let cached = cached(maxAge: ttl) { return cached }
 
         let groups = await withTaskGroup(of: [NewsItem].self) { group -> [[NewsItem]] in

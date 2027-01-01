@@ -254,10 +254,10 @@ public struct AuraAvisoCircular: View {
     public var body: some View {
         if let alert = snapshot.activeAlert(at: now) {
             VStack(spacing: 1) {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(systemName: alert.symbol(at: now))
                     .font(.title3)
                     .foregroundStyle(Palette.alert(alert.level))
-                Text(auraString("aviso.label"))
+                Text(alert.startLabel(at: now) ?? auraString("aviso.label"))
                     .font(.caption2).fontWeight(.semibold)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
@@ -283,9 +283,10 @@ public struct AuraAvisoInline: View {
     public var body: some View {
         if let alert = snapshot.activeAlert(at: now) {
             Label {
-                Text(alert.phenomenon ?? auraString("aviso.label"))
+                Text([alert.phenomenon ?? auraString("aviso.label"), alert.startLabel(at: now)]
+                    .compactMap { $0 }.joined(separator: " · "))
             } icon: {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(systemName: alert.symbol(at: now))
             }
         } else {
             // Calm state, not missing data — see AuraAvisoCircular. Struck-through warning sign, grey,
@@ -309,7 +310,7 @@ public struct AuraAvisoCorner: View {
 
     public var body: some View {
         if let alert = snapshot.activeAlert(at: now) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: alert.symbol(at: now))
                 .font(.title3)
                 .foregroundStyle(Palette.alert(alert.level))
         } else {
@@ -320,7 +321,10 @@ public struct AuraAvisoCorner: View {
 
     /// The curved bezel label: the phenomenon when an aviso is active, else the calm "Sin avisos".
     public var cornerLabel: String {
-        if let alert = snapshot.activeAlert(at: now) { return alert.phenomenon ?? auraString("aviso.label") }
+        if let alert = snapshot.activeAlert(at: now) {
+            return [alert.phenomenon ?? auraString("aviso.label"), alert.startLabel(at: now)]
+                .compactMap { $0 }.joined(separator: " · ")
+        }
         return auraString("aviso.none")
     }
 }
@@ -351,14 +355,15 @@ public struct AuraAvisoRectangular: View {
 
     private func active(_ alert: WeatherAlert, wide: Bool) -> some View {
         HStack(alignment: .center, spacing: wide ? 12 : 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: alert.symbol(at: now))
                 .font(wide ? .title : .title2)
                 .foregroundStyle(Palette.alert(alert.level))
             VStack(alignment: .leading, spacing: 1) {
                 Text(alert.phenomenon ?? auraString("aviso.label"))
                     .font(wide ? .subheadline : .caption).fontWeight(.semibold)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text(auraString("aviso.level", alert.level.rawValue))
+                Text([auraString("aviso.level", alert.level.rawValue), alert.startLabel(at: now)]
+                    .compactMap { $0 }.joined(separator: " · "))
                     .font(wide ? .footnote : .caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1).minimumScaleFactor(0.7)

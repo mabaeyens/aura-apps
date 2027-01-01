@@ -51,10 +51,12 @@ final class AEMETWebObservationTests: XCTestCase {
 
     // MARK: - Radar
 
-    func testTimelineKeepsTheNewestFrameOfEachRadar() throws {
+    func testTimelineListsEachRadarOldestFirst() throws {
         let frames = try AEMETWebClient.parseRadarTimeline(try fixture("web_radar_timeline", "json"))
-        XCTAssertEqual(frames["TJV"]?.file, "TJV270101160000.PPI.Z_005_240.png")
-        XCTAssertEqual(frames["TJV"]?.time, try date("2027-01-01T16:00:00Z"))
+        let series = try XCTUnwrap(frames["TJV"])
+        XCTAssertEqual(series.last?.file, "TJV270101160000.PPI.Z_005_240.png")
+        XCTAssertEqual(series.last?.time, try date("2027-01-01T16:00:00Z"))
+        XCTAssertEqual(series.map(\.time), series.map(\.time).sorted())
         XCTAssertNotNil(frames["CAN"])
     }
 
@@ -97,5 +99,25 @@ final class AEMETWebObservationTests: XCTestCase {
         XCTAssertEqual(charts.map(\.file), ["2027010112+012_ww_g1x0a212.gif",
                                             "2027010112+000_ww_gpx0a200.gif"])
         XCTAssertEqual(charts.first?.validTime, try date("2027-01-02T00:00:00Z"))
+    }
+
+    func testSurfaceSequenceCoversTwoDaysFromOneRun() throws {
+        let run = try XCTUnwrap(SurfaceChart.runs(at: try date("2027-01-01T15:00:00Z")).first)
+        let charts = SurfaceChart.sequence(run: run)
+        XCTAssertEqual(charts.map(\.file), ["2027010112+000_ww_gpx0a200.gif",
+                                            "2027010112+012_ww_g1x0a212.gif",
+                                            "2027010112+024_ww_g1x0a2d1.gif",
+                                            "2027010112+036_ww_g1x0a2c1.gif",
+                                            "2027010112+048_ww_g1x0a2d2.gif"])
+        XCTAssertEqual(charts.last?.validTime, try date("2027-01-03T12:00:00Z"))
+        XCTAssertEqual(SurfaceChart.runs(at: try date("2027-01-01T07:00:00Z")),
+                       [try date("2026-12-31T12:00:00Z")])
+    }
+
+    func testSatelliteHistoryIsTheLastDayOfOneChannel() throws {
+        let slots = SatelliteSlot.history(at: try date("2027-01-01T01:40:00Z"), channel: .visible)
+        XCTAssertEqual(slots.count, 24)
+        XCTAssertEqual(slots.last?.file, "202701010100_s92g.jpg")
+        XCTAssertEqual(slots.first?.file, "202612310200_s92g.jpg")
     }
 }

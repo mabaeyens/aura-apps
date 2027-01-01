@@ -100,6 +100,10 @@
 "aviso.show.a11y" = "Shows the full warning";
 "aviso.none"  = "No warnings";
 "aviso.level" = "Level %@";
+"aviso.today" = "today";
+"aviso.tomorrow" = "tomorrow";
+"aviso.starts" = "Starts %@";
+"aviso.later" = "Later, level %1$@ for %2$@: %3$@";
 
 /* Sun / Moon event nouns */
 "event.sunrise" = "Sunrise";
@@ -125,6 +129,7 @@
 
 /* Last-updated footer, shared by iPhone and Watch (AuraForecastStack) */
 "stack.updatedAt" = "Updated %@";
+"stack.issuedAt" = "Source: AEMET, issued %@";
 
 /* Relative time */
 "rel.now"      = "now";
@@ -176,8 +181,7 @@
 /* Radar card (the site name comes from AEMET) */
 "radar.subtitle"       = "%1$@ radar · %2$@";
 "radar.rangeLine"      = "Reflectivity · %d km range";
-"satellite.subtitle" = "Infrared at %1$@ UTC · %2$@";
-"satellite.hint" = "The whiter the cloud, the colder and higher it is";
+"satellite.subtitle" = "%1$@ at %2$@ UTC · %3$@";
 "radar.weak"           = "Light";
 "radar.moderate"       = "Moderate";
 "radar.strong"         = "Heavy";
@@ -188,7 +192,7 @@
 
 /* Surface analysis card + its symbols legend. The chart is AEMET's; the A/B letters stay Spanish (data). */
 "card.surface.a11y"               = "Surface analysis map: isobars, pressure centres and fronts. Pinch to zoom.";
-"card.satellite.a11y" = "Infrared satellite picture of Europe, the Atlantic and North Africa. Pinch to zoom.";
+"card.satellite.a11y" = "Satellite picture of Europe, the Atlantic and North Africa.";
 "surface.subtitle"                = "%1$@:00 UTC analysis · %2$@";
 "surface.subtitle.forecast" = "Forecast for %1$@:00 UTC · %2$@";
 "surface.legend.open"             = "Symbols";
@@ -329,6 +333,8 @@
 
 /* Screen titles reached from the Today menu (defined once here, reused by their own screens) */
 "settings.title" = "Settings";
+"settings.news.toggle" = "Show news";
+"settings.news.footer" = "Headlines from RTVE, AEMET, Meteored and AEMET Blog. When off, Aura asks those sources for nothing.";
 "help.title"     = "Help";
 "tip.title"      = "Tip";
 
@@ -340,6 +346,8 @@
 "today.scroll.a11yWithAlert" = "Swipe to see more, including a warning about %@";
 "today.scroll.a11y"          = "Swipe to see more";
 "today.loadError"            = "Couldn’t fetch the data.";
+"today.offlineNoData" = "No connection, and nothing saved yet.";
+"today.retry" = "Try again";
 "today.refreshFailed"         = "Couldn’t refresh. Showing data from %@.";
 
 /* Settings screen (opendata.aemet.es is a URL; the aviso level colours in the footer are prose) */
@@ -401,7 +409,7 @@
 
 /* About screen (source names, licences and URLs stay as-is; the personal dedication is my own voice) */
 "about.versionLabel"     = "Version %@";
-"about.body"             = "Aura is a weather app for iPhone and Apple Watch. It takes your nearest location and shows you the AEMET forecast in full color: in the app itself, in the widgets and in the Lock Screen and watch complications. It updates on its own as the data changes.\n\nFrom the Latin aura: a breeze, air in motion, and also the halo of light around something.\n\nThe data comes from open-data repositories with public access: AEMET, MITECO and Copernicus. Aura is an independent app: it isn’t affiliated with AEMET, MITECO or any government body, and doesn’t represent them. Everything happens on your device: no account and no servers of my own; it only connects to those sources to bring in the data.";
+"about.body"             = "Aura is a weather app for iPhone and Apple Watch. It takes your nearest location and shows you the AEMET forecast in full color: in the app itself, in the widgets and in the Lock Screen and watch complications. It updates on its own as the data changes.\n\nFrom the Latin aura: a breeze, air in motion, and also the halo of light around something.\n\nThe data comes from AEMET’s website (and AEMET OpenData if you add a key), SINOBAS, MITECO and, for the hourly UV, Copernicus (CAMS) through Open-Meteo. The map under the radar is Apple’s. News headlines come from RTVE, AEMET, Meteored and AEMET Blog, and can be turned off in Settings. Aura is an independent app: it isn’t affiliated with AEMET, MITECO or any government body, and doesn’t represent them. Everything happens on your device: no account and no servers of my own; it only connects to those sources to bring in the data.";
 "about.credits.title"    = "Credits";
 "about.credit.aemet"     = "Forecast, warnings, radar, satellite (with EUMETSAT) and maximum UV";
 "about.credit.miteco"    = "Air quality index (ICA · CC-BY 4.0)";
@@ -439,7 +447,7 @@
 "help.step4"             = "Paste it in Settings → API key, or tap Paste after copying it.";
 "help.requestKey"        = "Request my key from AEMET";
 "help.yourKey.title"     = "Your AEMET key";
-"help.yourKey.body"      = "Aura tells you under the weather a week before your key expires. To keep the backup, request another the same way and paste it.";
+"help.yourKey.body"      = "Aura tells you in Settings a week before your key expires. To keep the backup, request another the same way and paste it.";
 "help.sky.title"         = "Sky conditions";
 "help.sky.body"          = "At night, the sun in these icons becomes a moon.";
 "help.tempMax.title"     = "Maximum temperature";
@@ -565,7 +573,7 @@
 "freshness.section.data"   = "Where each reading comes from";
 "freshness.section.app"    = "In the app";
 "freshness.observed.title" = "The headline temperature";
-"freshness.observed.body"  = "The headline shows the temperature observed at the nearest station for the current hour. AEMET measures on the hour, at HH:00, but publishes that reading 20 to 40 minutes later, so the 12:00 reading may not arrive until around 12:32. Until then the last good reading stays; if there is no observation yet, the forecast for that hour is shown instead.";
+"freshness.observed.body"  = "The headline shows AEMET’s forecast for the current hour. The reading from the nearest station appears separately, on its own card, with the station’s name and distance. AEMET measures on the hour but publishes the reading 20 to 40 minutes later, so when it isn’t from the current hour the card says when it was measured. After three hours the card is hidden.";
 "freshness.forecast.title" = "Hourly and daily forecast";
 "freshness.forecast.body"  = "AEMET’s municipal forecast is issued several times a day. Aura re-fetches it once its copy is over an hour old, or when you pull to refresh.";
 "freshness.bulletin.title" = "The forecast text";
@@ -595,3 +603,128 @@
 "key.notice.expired"          = "Your AEMET key has expired";
 "key.notice.expiresTomorrow"   = "Your AEMET key expires tomorrow";
 "key.notice.expiresIn"         = "Your AEMET key expires in %d days";
+
+/* Map viewer */
+"viewer.play" = "Play";
+"viewer.pause" = "Pause";
+"viewer.progress" = "Downloading %1$d of %2$d";
+"viewer.failed" = "The picture could not be downloaded.";
+"viewer.tooFew" = "Not enough pictures to animate.";
+"viewer.radar.picker" = "Radar";
+"viewer.channel.picker" = "Picture type";
+"viewer.frame.analysis" = "Analysis";
+"viewer.frame.forecast" = "Forecast";
+"viewer.credit.radar" = "Radar: AEMET · Map: Apple";
+"viewer.time" = "Picture time";
+"viewer.open.a11y" = "Opens full screen";
+"satellite.channel.infrared" = "Infrared";
+"satellite.channel.visible" = "Visible";
+"satellite.channel.airMasses" = "Air masses";
+"satellite.channel.infrared.note" = "Cloud temperature: the whiter, the colder and higher. Works at night too.";
+"satellite.channel.visible.note" = "Clouds as they would look from space. Pictures only in daylight.";
+"satellite.channel.airMasses.note" = "Green: warm air. Blue: cold air. Red: dry air coming down from the stratosphere (very hot deserts too). White: thick high cloud.";
+
+/* Beach and coast */
+"card.beach.title" = "Beach";
+"card.coast.title" = "Coast";
+"card.coast.zones" = "By zone";
+"beach.water" = "Water";
+"beach.air" = "Air high";
+"beach.uv" = "UV max";
+"beach.feel" = "Feels";
+"beach.morning" = "Morning";
+"beach.afternoon" = "Afternoon";
+"beach.sky" = "Sky";
+"beach.wind" = "Wind";
+"beach.waves" = "Waves";
+"beach.row.water" = "Water %d°";
+"beach.row.air" = "Air %d°";
+"beach.sky.clear" = "Clear";
+"beach.sky.cloudy" = "Cloudy";
+"beach.sky.overcast" = "Overcast";
+"beach.sky.showers" = "Showers";
+"beach.sky.rain" = "Rain";
+"beach.sky.overcastRain" = "Overcast with rain";
+"beach.wind.light" = "Light";
+"beach.wind.moderate" = "Moderate";
+"beach.wind.strong" = "Strong";
+"beach.waves.low" = "Slight, up to 0.5 m";
+"beach.waves.moderate" = "Moderate, 0.5 to 1.5 m";
+"beach.waves.high" = "Rough, over 1.5 m";
+"beach.feel.veryCold" = "Very cold";
+"beach.feel.cold" = "Cold";
+"beach.feel.veryCool" = "Very cool";
+"beach.feel.cool" = "Cool";
+"beach.feel.mild" = "Mild";
+"beach.feel.pleasant" = "Pleasantly warm";
+"beach.feel.warm" = "Warm";
+"beach.feel.hot" = "Very warm";
+"coast.situation" = "General situation";
+"coast.trend" = "Outlook";
+"coast.credit" = "AEMET coastal marine bulletin, as published, in Spanish.";
+"coast.name.40" = "Coast of Galicia";
+"coast.name.41" = "Cantabrian coast";
+"coast.name.42" = "Atlantic Andalusia and Ceuta";
+"coast.name.43" = "Coast of the Canary Islands";
+"coast.name.44" = "Coast of the Balearic Islands";
+"coast.name.45" = "Coast of Catalonia";
+"coast.name.46" = "Coast of Valencia and Murcia";
+"coast.name.47" = "Mediterranean Andalusia and Melilla";
+"freshness.coast.title" = "Beach and coast";
+"freshness.coast.body" = "For coastal towns only. Asked for when you open the screen and kept for 3 hours, or when you pull to refresh.";
+
+/* Mountain */
+"mountain.title" = "Mountain";
+"mountain.search" = "Area or ski resort";
+"mountain.day" = "Day";
+"mountain.issued" = "Written: %@";
+"mountain.aloft" = "Aloft";
+"mountain.places" = "Summits and refuges";
+"mountain.minimum" = "Low %d°";
+"mountain.maximum" = "High %d°";
+"mountain.feels" = "feels %d°";
+"mountain.unavailable" = "No forecast is available for this day.";
+"mountain.forecastPDF" = "Mountain bulletin (PDF)";
+"mountain.avalanche" = "Avalanche danger";
+"mountain.avalanche.icgc" = "ICGC bulletin";
+"mountain.avalanche.footer" = "Bulletins open as published. Check their date before relying on them: out of season, the last one of the campaign stays up.";
+"mountain.credit" = "AEMET mountain forecast, as published, in Spanish. It does not replace judgement on the ground.";
+"freshness.mountain.body" = "Asked for when you open an area and kept for 3 hours. AEMET publishes today and the next four days.";
+"help.icon.mountain.body" = "Mountain forecast and avalanche bulletins.";
+
+/* Sinobas */
+"sinobas.title" = "Singular weather";
+"sinobas.kind.other" = "Other phenomenon";
+"sinobas.filter" = "Phenomenon";
+"sinobas.filter.all" = "All";
+"sinobas.count" = "Reports in the last 12 months: %d";
+"sinobas.empty" = "No reports in the last 12 months.";
+"sinobas.unavailable" = "The reports could not be loaded.";
+"sinobas.website" = "Open SINOBAS";
+"sinobas.place" = "Place";
+"sinobas.date" = "Date";
+"sinobas.time" = "Time";
+"sinobas.reliability" = "Reliability";
+"sinobas.reliability.high" = "High";
+"sinobas.reliability.medium" = "Medium";
+"sinobas.reliability.low" = "Low";
+"sinobas.reliability.unvalidated" = "Not validated";
+"sinobas.reliability.unverifiable" = "Cannot be validated";
+"sinobas.account" = "Account, in Spanish";
+"sinobas.open" = "View on SINOBAS";
+"sinobas.credit" = "Source: AEMET (SINOBAS). Reports sent by the public, with AEMET's grade of their reliability. Not for administrative or legal use.";
+"freshness.sinobas.body" = "Asked for when you open the screen and kept for 6 hours.";
+"help.icon.sinobas.body" = "Tornadoes, large hail and other events reported by the public.";
+"sinobas.kind.0" = "Tornado or waterspout";
+"sinobas.kind.1" = "Gustnado";
+"sinobas.kind.2" = "Dust devil";
+"sinobas.kind.3" = "Funnel cloud";
+"sinobas.kind.4" = "Downburst or gust front";
+"sinobas.kind.5" = "Heat burst";
+"sinobas.kind.6" = "Downslope wind";
+"sinobas.kind.7" = "Notable hail";
+"sinobas.kind.8" = "Sudden torrential rain";
+"sinobas.kind.9" = "Notable snowfall";
+"sinobas.kind.10" = "Avalanche";
+"sinobas.kind.11" = "Freezing precipitation";
+"sinobas.kind.12" = "Rare sea phenomenon";

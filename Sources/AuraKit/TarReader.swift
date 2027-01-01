@@ -17,7 +17,9 @@ enum TarReader {
                 .trimmingCharacters(in: CharacterSet(charactersIn: " \0"))
             let size = Int(sizeField, radix: 8) ?? 0
             offset += block
-            if !name.isEmpty, size > 0, offset + size <= data.count {
+            // A size the archive cannot hold means it is damaged; skipping by it would overflow or walk backwards.
+            if size < 0 || size > data.count - offset { break }
+            if !name.isEmpty, size > 0 {
                 result.append((name, data.subdata(in: offset..<offset + size)))
             }
             offset += (size + block - 1) / block * block   // skip body, padded to 512

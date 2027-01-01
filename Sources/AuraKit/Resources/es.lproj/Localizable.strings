@@ -100,6 +100,10 @@
 "aviso.show.a11y" = "Muestra el aviso completo";
 "aviso.none"  = "Sin avisos";
 "aviso.level" = "Nivel %@";
+"aviso.today" = "hoy";
+"aviso.tomorrow" = "mañana";
+"aviso.starts" = "Empieza %@";
+"aviso.later" = "Más tarde, nivel %1$@ por %2$@: %3$@";
 
 /* Sun / Moon event nouns */
 "event.sunrise" = "Amanecer";
@@ -125,6 +129,7 @@
 
 /* Last-updated footer, shared by iPhone and Watch (AuraForecastStack) */
 "stack.updatedAt" = "Actualizado %@";
+"stack.issuedAt" = "Fuente: AEMET, elaborado %@";
 
 /* Relative time */
 "rel.now"      = "ahora";
@@ -176,8 +181,7 @@
 /* Radar card (the site name comes from AEMET) */
 "radar.subtitle"       = "Radar de %1$@ · %2$@";
 "radar.rangeLine"      = "Reflectividad · alcance %d km";
-"satellite.subtitle" = "Infrarrojo de las %1$@ UTC · %2$@";
-"satellite.hint" = "Cuanto más blanca la nube, más fría y alta";
+"satellite.subtitle" = "%1$@ de las %2$@ UTC · %3$@";
 "radar.weak"           = "Débil";
 "radar.moderate"       = "Moderada";
 "radar.strong"         = "Fuerte";
@@ -188,7 +192,7 @@
 
 /* Tarjeta de análisis de superficie y su leyenda de símbolos. El mapa es de AEMET; las letras A/B se dejan como las publica. */
 "card.surface.a11y"               = "Mapa de análisis de superficie: isobaras, centros de presión y frentes. Pellizca para ampliar.";
-"card.satellite.a11y" = "Imagen de satélite en infrarrojo de Europa, el Atlántico y el norte de África. Pellizca para ampliar.";
+"card.satellite.a11y" = "Imagen de satélite de Europa, el Atlántico y el norte de África.";
 "surface.subtitle"                = "Análisis de las %1$@:00 UTC · %2$@";
 "surface.subtitle.forecast" = "Previsto para las %1$@:00 UTC · %2$@";
 "surface.legend.open"             = "Símbolos";
@@ -329,6 +333,8 @@
 
 /* Screen titles reached from the Today menu (defined once here, reused by their own screens) */
 "settings.title" = "Ajustes";
+"settings.news.toggle" = "Mostrar noticias";
+"settings.news.footer" = "Titulares de RTVE, AEMET, Meteored y AEMET Blog. Si lo desactivas, Aura no pide nada a esas fuentes.";
 "help.title"     = "Ayuda";
 "tip.title"      = "Propina";
 
@@ -340,6 +346,8 @@
 "today.scroll.a11yWithAlert" = "Desliza para ver más, incluido un aviso de %@";
 "today.scroll.a11y"          = "Desliza para ver más";
 "today.loadError"            = "No se pudieron obtener los datos.";
+"today.offlineNoData" = "Sin conexión y todavía no hay datos guardados.";
+"today.retry" = "Reintentar";
 "today.refreshFailed"         = "No se pudo actualizar. Datos de %@.";
 
 /* Settings screen (opendata.aemet.es is a URL; the aviso level colours in the footer are prose) */
@@ -401,7 +409,7 @@
 
 /* About screen (source names, licences and URLs stay as-is; the personal dedication is my own voice) */
 "about.versionLabel"     = "Versión %@";
-"about.body"             = "Aura es una app del tiempo para iPhone y Apple Watch. Toma tu ubicación más cercana y te muestra la previsión de AEMET a todo color: en la propia app, en los widgets y en las complicaciones de la pantalla de bloqueo y del reloj. Se actualiza sola a medida que cambian los datos.\n\nDel latín aura: brisa, aire en movimiento, y también el halo de luz que rodea algo.\n\nLos datos vienen de repositorios de datos abiertos con acceso público: AEMET, MITECO y Copernicus. Aura es una app independiente: no está afiliada a AEMET, MITECO ni a ninguna entidad gubernamental, ni las representa. Todo ocurre en tu dispositivo: sin cuenta y sin servidores propios; solo se conecta a esas fuentes para traer los datos.";
+"about.body"             = "Aura es una app del tiempo para iPhone y Apple Watch. Toma tu ubicación más cercana y te muestra la previsión de AEMET a todo color: en la propia app, en los widgets y en las complicaciones de la pantalla de bloqueo y del reloj. Se actualiza sola a medida que cambian los datos.\n\nDel latín aura: brisa, aire en movimiento, y también el halo de luz que rodea algo.\n\nLos datos vienen de la web de AEMET (y de AEMET OpenData si añades una clave), de SINOBAS, de MITECO y, para el UV por horas, de Copernicus (CAMS) a través de Open-Meteo. El mapa bajo el radar es de Apple. Las noticias son titulares de RTVE, AEMET, Meteored y AEMET Blog, y se pueden desactivar en Ajustes. Aura es una app independiente: no está afiliada a AEMET, MITECO ni a ninguna entidad gubernamental, ni las representa. Todo ocurre en tu dispositivo: sin cuenta y sin servidores propios; solo se conecta a esas fuentes para traer los datos.";
 "about.credits.title"    = "Créditos";
 "about.credit.aemet"     = "Previsión, avisos, radar, satélite (con EUMETSAT) y UV máximo";
 "about.credit.miteco"    = "Índice de calidad del aire (ICA · CC-BY 4.0)";
@@ -439,7 +447,7 @@
 "help.step4"             = "Pégala en Ajustes → Clave API, o toca Pegar después de copiarla.";
 "help.requestKey"        = "Solicitar mi clave en AEMET";
 "help.yourKey.title"     = "Tu clave de AEMET";
-"help.yourKey.body"      = "Aura te avisa bajo el tiempo una semana antes de que caduque tu clave. Para conservar el respaldo, pide otra de la misma forma y pégala.";
+"help.yourKey.body"      = "Aura te avisa en Ajustes una semana antes de que caduque tu clave. Para conservar el respaldo, pide otra de la misma forma y pégala.";
 "help.sky.title"         = "Condiciones del cielo";
 "help.sky.body"          = "De noche, el sol de estos iconos se convierte en luna.";
 "help.tempMax.title"     = "Temperatura máxima";
@@ -565,7 +573,7 @@
 "freshness.section.data"   = "De dónde viene cada dato";
 "freshness.section.app"    = "En la app";
 "freshness.observed.title" = "La temperatura de la cabecera";
-"freshness.observed.body"  = "La cabecera muestra la temperatura observada en la estación más cercana para la hora actual. AEMET mide en punto, a las HH:00, pero publica esa lectura entre 20 y 40 minutos después, así que la de las 12:00 puede no llegar hasta las 12:32. Hasta entonces se mantiene la última lectura buena; si aún no hay observación, se usa la previsión de esa hora.";
+"freshness.observed.body"  = "La cabecera muestra la previsión de AEMET para la hora actual. La lectura de la estación más cercana aparece aparte, en su propia tarjeta, con el nombre de la estación y la distancia. AEMET mide en punto, pero publica la lectura entre 20 y 40 minutos después, así que cuando no es de la hora actual la tarjeta indica a qué hora se midió. Pasadas tres horas, la tarjeta se oculta.";
 "freshness.forecast.title" = "Previsión por horas y por días";
 "freshness.forecast.body"  = "La previsión municipal de AEMET se elabora varias veces al día. Aura la vuelve a pedir cuando su copia tiene más de una hora, o cuando tiras para actualizar.";
 "freshness.bulletin.title" = "El texto de la predicción";
@@ -595,3 +603,128 @@
 "key.notice.expired"          = "Tu clave de AEMET ha caducado";
 "key.notice.expiresTomorrow"   = "Tu clave de AEMET caduca mañana";
 "key.notice.expiresIn"         = "Tu clave de AEMET caduca en %d días";
+
+/* Map viewer */
+"viewer.play" = "Reproducir";
+"viewer.pause" = "Pausar";
+"viewer.progress" = "Descargando %1$d de %2$d";
+"viewer.failed" = "No se ha podido descargar la imagen.";
+"viewer.tooFew" = "No hay imágenes suficientes para animar.";
+"viewer.radar.picker" = "Radar";
+"viewer.channel.picker" = "Tipo de imagen";
+"viewer.frame.analysis" = "Análisis";
+"viewer.frame.forecast" = "Previsión";
+"viewer.credit.radar" = "Radar: AEMET · Mapa: Apple";
+"viewer.time" = "Hora de la imagen";
+"viewer.open.a11y" = "Abre a pantalla completa";
+"satellite.channel.infrared" = "Infrarrojo";
+"satellite.channel.visible" = "Visible";
+"satellite.channel.airMasses" = "Masas de aire";
+"satellite.channel.infrared.note" = "Temperatura de las nubes: cuanto más blancas, más frías y altas. También de noche.";
+"satellite.channel.visible.note" = "Las nubes como se verían desde el espacio. Solo hay imágenes con luz de día.";
+"satellite.channel.airMasses.note" = "Verde: aire cálido. Azul: aire frío. Rojo: aire seco que baja de la estratosfera (también desiertos muy calientes). Blanco: nubes altas y gruesas.";
+
+/* Beach and coast */
+"card.beach.title" = "Playa";
+"card.coast.title" = "Costa";
+"card.coast.zones" = "Por zonas";
+"beach.water" = "Agua";
+"beach.air" = "Aire máx.";
+"beach.uv" = "UV máx.";
+"beach.feel" = "Sensación";
+"beach.morning" = "Mañana";
+"beach.afternoon" = "Tarde";
+"beach.sky" = "Cielo";
+"beach.wind" = "Viento";
+"beach.waves" = "Oleaje";
+"beach.row.water" = "Agua %d°";
+"beach.row.air" = "Aire %d°";
+"beach.sky.clear" = "Despejado";
+"beach.sky.cloudy" = "Nuboso";
+"beach.sky.overcast" = "Muy nuboso";
+"beach.sky.showers" = "Chubascos";
+"beach.sky.rain" = "Lluvia";
+"beach.sky.overcastRain" = "Muy nuboso con lluvia";
+"beach.wind.light" = "Flojo";
+"beach.wind.moderate" = "Moderado";
+"beach.wind.strong" = "Fuerte";
+"beach.waves.low" = "Débil, hasta 0,5 m";
+"beach.waves.moderate" = "Moderado, 0,5 a 1,5 m";
+"beach.waves.high" = "Fuerte, más de 1,5 m";
+"beach.feel.veryCold" = "Muy frío";
+"beach.feel.cold" = "Frío";
+"beach.feel.veryCool" = "Muy fresco";
+"beach.feel.cool" = "Fresco";
+"beach.feel.mild" = "Suave";
+"beach.feel.pleasant" = "Calor agradable";
+"beach.feel.warm" = "Calor moderado";
+"beach.feel.hot" = "Calor intenso";
+"coast.situation" = "Situación general";
+"coast.trend" = "Tendencia";
+"coast.credit" = "Boletín marítimo costero de AEMET, tal como se publica.";
+"coast.name.40" = "Costa de Galicia";
+"coast.name.41" = "Costa cantábrica";
+"coast.name.42" = "Andalucía atlántica y Ceuta";
+"coast.name.43" = "Costa de Canarias";
+"coast.name.44" = "Costa de Illes Balears";
+"coast.name.45" = "Costa de Cataluña";
+"coast.name.46" = "Costa de Valencia y Murcia";
+"coast.name.47" = "Andalucía mediterránea y Melilla";
+"freshness.coast.title" = "Playa y costa";
+"freshness.coast.body" = "Solo para pueblos con costa. Se piden al abrir la pantalla y se guardan 3 horas, o al tirar para actualizar.";
+
+/* Mountain */
+"mountain.title" = "Montaña";
+"mountain.search" = "Zona o estación de esquí";
+"mountain.day" = "Día";
+"mountain.issued" = "Elaborado: %@";
+"mountain.aloft" = "En altura";
+"mountain.places" = "Cumbres y refugios";
+"mountain.minimum" = "Mín. %d°";
+"mountain.maximum" = "Máx. %d°";
+"mountain.feels" = "sensación %d°";
+"mountain.unavailable" = "No hay predicción disponible para este día.";
+"mountain.forecastPDF" = "Boletín de montaña (PDF)";
+"mountain.avalanche" = "Peligro de aludes";
+"mountain.avalanche.icgc" = "Boletín del ICGC";
+"mountain.avalanche.footer" = "Los boletines se abren tal como se publican. Mira su fecha antes de fiarte: fuera de temporada queda el último de la campaña.";
+"mountain.credit" = "Predicción de montaña de AEMET, tal como se publica. No sustituye al criterio en el terreno.";
+"freshness.mountain.body" = "Se pide al abrir una zona y se guarda 3 horas. AEMET publica hoy y los cuatro días siguientes.";
+"help.icon.mountain.body" = "Predicción de montaña y boletines de aludes.";
+
+/* Sinobas */
+"sinobas.title" = "Fenómenos singulares";
+"sinobas.kind.other" = "Otro fenómeno";
+"sinobas.filter" = "Fenómeno";
+"sinobas.filter.all" = "Todos";
+"sinobas.count" = "Avisos de los últimos 12 meses: %d";
+"sinobas.empty" = "No hay avisos en los últimos 12 meses.";
+"sinobas.unavailable" = "No se han podido cargar los avisos.";
+"sinobas.website" = "Abrir SINOBAS";
+"sinobas.place" = "Lugar";
+"sinobas.date" = "Fecha";
+"sinobas.time" = "Hora";
+"sinobas.reliability" = "Fiabilidad";
+"sinobas.reliability.high" = "Alta";
+"sinobas.reliability.medium" = "Media";
+"sinobas.reliability.low" = "Baja";
+"sinobas.reliability.unvalidated" = "Sin validar";
+"sinobas.reliability.unverifiable" = "Imposible de validar";
+"sinobas.account" = "Lo que se contó";
+"sinobas.open" = "Ver en SINOBAS";
+"sinobas.credit" = "Fuente: AEMET (SINOBAS). Avisos enviados por el público, con la fiabilidad que les da AEMET. No sirven para fines administrativos ni legales.";
+"freshness.sinobas.body" = "Se pide al abrir la pantalla y se guarda 6 horas.";
+"help.icon.sinobas.body" = "Tornados, granizadas y otros fenómenos avisados por el público.";
+"sinobas.kind.0" = "Tornado o tromba marina";
+"sinobas.kind.1" = "Vórtice de racha";
+"sinobas.kind.2" = "Tolvanera";
+"sinobas.kind.3" = "Tuba";
+"sinobas.kind.4" = "Reventón o frente de racha";
+"sinobas.kind.5" = "Reventón cálido";
+"sinobas.kind.6" = "Viento de ladera";
+"sinobas.kind.7" = "Granizada singular";
+"sinobas.kind.8" = "Precipitación súbita torrencial";
+"sinobas.kind.9" = "Nevada singular";
+"sinobas.kind.10" = "Alud";
+"sinobas.kind.11" = "Precipitación engelante";
+"sinobas.kind.12" = "Fenómeno marítimo raro";

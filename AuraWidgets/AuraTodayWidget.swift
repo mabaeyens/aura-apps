@@ -71,7 +71,14 @@ private func refreshIfStale(preferredINE: String?, isPreview: Bool) async {
     guard let targetINE = preferredINE ?? SharedCache.activeINE ?? favorites.first?.ine,
           favorites.contains(where: { $0.ine == targetINE }),
           AuraRefreshCore.isStale(SharedCache.snapshot(forINE: targetINE)) else { return }
-    let outcome = await AuraRefreshCore.refresh(locations: favorites, onlyINE: targetINE)
+    // A widget gets little time. Past this the requests are dropped and the cached entries are shown.
+    let work = Task { await AuraRefreshCore.refresh(locations: favorites, onlyINE: targetINE) }
+    let timer = Task {
+        try await Task.sleep(for: .seconds(20))
+        work.cancel()
+    }
+    let outcome = await work.value
+    timer.cancel()
     // The winner of the cross-process lock reloads everyone: a sibling widget that lost the race (or
     // rendered before this write landed) is otherwise left on the old cache until its own next hourly
     // reload. The reload re-enters `refreshIfStale`, finds the cache fresh and stops.

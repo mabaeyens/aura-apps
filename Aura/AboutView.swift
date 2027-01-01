@@ -47,7 +47,7 @@ struct AboutView: View {
 
                 VStack(spacing: 12) {
                     creditRow("AEMET", auraString("about.credit.aemet"),
-                              "https://opendata.aemet.es")
+                              "https://www.aemet.es")
                     creditRow("MITECO", auraString("about.credit.miteco"),
                               "https://www.miteco.gob.es/es/calidad-y-evaluacion-ambiental/temas/atmosfera-y-calidad-del-aire/visualizacion-datos-calidad-del-aire/ica.html")
                     creditRow("Copernicus (CAMS)", auraString("about.credit.copernicus"),
