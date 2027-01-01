@@ -99,6 +99,6 @@ nonisolated enum FrameLoader {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
         else { return nil }
-        return UIImage(cgImage: isRadarLayer ? RadarMask.dimmed(image) : image)
+        return UIImage(cgImage: isRadarLayer ? RadarMask.removed(from: image) : image)
     }
 }

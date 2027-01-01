@@ -50,6 +50,8 @@ final class RadarMapContainer: UIView, MKMapViewDelegate {
         if radar != newRadar {
             radar = newRadar
             needsRegion = true
+            map.removeOverlays(map.overlays)
+            map.addOverlay(RadarRange.beyond(newRadar), level: .aboveLabels)
             setNeedsLayout()
         }
         covered = newBounds
@@ -70,6 +72,15 @@ final class RadarMapContainer: UIView, MKMapViewDelegate {
         placeOverlay()
     }
 
+    func mapView(_ mapView: MKMapView, rendererFor overlay: any MKOverlay) -> MKOverlayRenderer {
+        guard let polygon = overlay as? MKPolygon else { return MKOverlayRenderer(overlay: overlay) }
+        let renderer = MKPolygonRenderer(polygon: polygon)
+        renderer.fillColor = RadarRange.shade
+        renderer.strokeColor = RadarRange.rim
+        renderer.lineWidth = 1
+        return renderer
+    }
+
     func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
         placeOverlay()
     }
@@ -83,5 +94,33 @@ final class RadarMapContainer: UIView, MKMapViewDelegate {
         overlay.frame = CGRect(x: northWest.x, y: northWest.y,
                                width: southEast.x - northWest.x, height: southEast.y - northWest.y)
         overlay.isHidden = false
+    }
+}
+
+/// How far a radar reaches, as drawn: a light shade over everything beyond it, with a clean circular edge.
+enum RadarRange {
+    static let shade = UIColor.black.withAlphaComponent(0.3)
+    static let rim = UIColor.white.withAlphaComponent(0.35)
+
+    /// The range circle in map points, where it is a true circle around the radar.
+    static func circle(of radar: WebRadar) -> [MKMapPoint] {
+        let centre = MKMapPoint(CLLocationCoordinate2D(latitude: radar.latitude, longitude: radar.longitude))
+        let radius = WebRadar.rangeKm * 1000 * MKMapPointsPerMeterAtLatitude(radar.latitude)
+        return (0..<360).map { degree in
+            let angle = Double(degree) * .pi / 180
+            return MKMapPoint(x: centre.x + radius * sin(angle), y: centre.y - radius * cos(angle))
+        }
+    }
+
+    /// Everything beyond the circle, out to ten times the range, well past any view of the radar.
+    static func beyond(_ radar: WebRadar) -> MKPolygon {
+        let centre = MKMapPoint(CLLocationCoordinate2D(latitude: radar.latitude, longitude: radar.longitude))
+        let half = 10 * WebRadar.rangeKm * 1000 * MKMapPointsPerMeterAtLatitude(radar.latitude)
+        let outer = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map {
+            MKMapPoint(x: centre.x + $0.0 * half, y: centre.y + $0.1 * half)
+        }
+        let ring = circle(of: radar)
+        return MKPolygon(points: outer, count: outer.count,
+                         interiorPolygons: [MKPolygon(points: ring, count: ring.count)])
     }
 }

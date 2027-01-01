@@ -55,7 +55,9 @@ public struct SinobasClient: Sendable {
 
     private static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForRequest = 15
+        // A cap on the whole exchange, so a server that answers in dribbles cannot keep the screen waiting.
+        config.timeoutIntervalForResource = 40
         return URLSession(configuration: config)
     }()
 
@@ -65,6 +67,7 @@ public struct SinobasClient: Sendable {
     public func reports(until now: Date = Date()) async throws -> [SingularReport] {
         var request = URLRequest(url: URL(string: "\(Self.host)/coge_marcas.php")!)
         request.httpMethod = "POST"
+        request.timeoutInterval = 15
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Data(Self.form(until: now).utf8)
         let (data, response) = try await Self.session.data(for: request)

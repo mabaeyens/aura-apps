@@ -65,6 +65,7 @@ struct SinobasView: View {
                         HStack(spacing: 8) { ProgressView(); Text(auraString("common.loading")) }
                     } else if reports == nil {
                         Text(auraString("sinobas.unavailable"))
+                        Button(auraString("today.retry")) { Task { await load() } }
                         Link(auraString("sinobas.website"), destination: URL(string: SinobasClient.host)!)
                     } else {
                         Text(auraString("sinobas.empty"))
@@ -130,6 +131,8 @@ struct SinobasView: View {
 
     private func load() async {
         isLoading = true
+        // A saved year goes on screen at once; AEMET's Sinobas server can take long to answer, or not at all.
+        if reports == nil { reports = DiskCache.stored("sinobas-year.json") }
         reports = await DiskCache.value("sinobas-year.json", ttl: 6 * 60 * 60) {
             try await SinobasClient().reports()
         }

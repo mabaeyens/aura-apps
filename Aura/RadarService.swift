@@ -118,11 +118,14 @@ enum RadarService {
         let mapFirst = MKMapPoint(first), mapSecond = MKMapPoint(second)
         let scaleX = (drawnSecond.x - drawnFirst.x) / (mapSecond.x - mapFirst.x)
         let scaleY = (drawnSecond.y - drawnFirst.y) / (mapSecond.y - mapFirst.y)
-        func point(latitude: Double, longitude: Double) -> CGPoint {
-            let mapPoint = MKMapPoint(CLLocationCoordinate2D(latitude: latitude, longitude: longitude))
+        func drawn(_ mapPoint: MKMapPoint) -> CGPoint {
             return CGPoint(x: drawnFirst.x + (mapPoint.x - mapFirst.x) * scaleX,
                            y: drawnFirst.y + (mapPoint.y - mapFirst.y) * scaleY)
         }
+        func point(latitude: Double, longitude: Double) -> CGPoint {
+            drawn(MKMapPoint(CLLocationCoordinate2D(latitude: latitude, longitude: longitude)))
+        }
+        let ring = RadarRange.circle(of: radar).map(drawn)
         let topLeft = point(latitude: bounds.north, longitude: bounds.west)
         let bottomRight = point(latitude: bounds.south, longitude: bounds.east)
 
@@ -130,6 +133,17 @@ enum RadarService {
         format.scale = 2
         let image = UIGraphicsImageRenderer(size: options.size, format: format).image { _ in
             snapshot.image.draw(at: .zero)
+            let circle = UIBezierPath()
+            circle.move(to: ring[0])
+            ring.dropFirst().forEach { circle.addLine(to: $0) }
+            circle.close()
+            let beyond = UIBezierPath(rect: CGRect(origin: .zero, size: options.size))
+            beyond.append(circle)
+            beyond.usesEvenOddFillRule = true
+            RadarRange.shade.setFill()
+            beyond.fill()
+            RadarRange.rim.setStroke()
+            circle.stroke()
             overlay.draw(in: CGRect(x: topLeft.x, y: topLeft.y,
                                     width: bottomRight.x - topLeft.x, height: bottomRight.y - topLeft.y),
                          blendMode: .normal, alpha: 0.85)

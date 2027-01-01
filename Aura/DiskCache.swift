@@ -7,6 +7,12 @@ enum DiskCache {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     }
 
+    /// Whatever copy is on disk, however old.
+    static func stored<Value: Codable>(_ name: String) -> Value? {
+        (try? Data(contentsOf: directory.appendingPathComponent(name)))
+            .flatMap { try? JSONDecoder().decode(Value.self, from: $0) }
+    }
+
     /// The copy on disk while it is younger than `ttl`, else a new one, else whatever copy there is.
     static func value<Value: Codable & Sendable>(_ name: String, ttl: TimeInterval, force: Bool = false,
                                                  fetch: () async throws -> Value) async -> Value? {
