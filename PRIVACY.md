@@ -1,6 +1,6 @@
 # Aura Privacy Policy
 
-_Last updated: 28 December 2026_
+_Last updated: 1 January 2027_
 
 Aura is a personal weather app for Spain. This policy is short because Aura collects almost
 nothing, and none of it reaches me.
@@ -125,6 +125,6 @@ If this policy ever changes, the update lands here with a new date at the top.
 
 ## Contact
 
-Questions about privacy? Email me at dears-respect.8u@icloud.com or open an issue at
+Questions about privacy? Email me at aura@askmira.es or open an issue at
 [github.com/mabaeyens/aura-apps/issues](https://github.com/mabaeyens/aura-apps/issues). You
 can also visit the [support page](https://askmira.es/aura/support/).
