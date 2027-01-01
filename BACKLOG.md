@@ -1,6 +1,7 @@
 # Backlog
 
 ## Done
+- 2027-01-01: Submitted **Aura 2.0.0 (build 2)** for App Store review with manual release, and to TestFlight. Keyless by default: the forecast comes from AEMET's public website, with the OpenData key kept as an optional backup. Adds the map viewer, satellite pictures, beach and coast, mountain, singular weather reports, a news switch and the fixes from the pre-release audit. The product page header and search results images were submitted separately. Installed and checked on iPhone, iPad and Apple Watch. Work is on branch `2.0.0`, not merged into `main`.
 - 2026-12-03: Submitted **Aura 1.5.0 (build 1)** for App Store review and to TestFlight. Created the 1.5.0 iOS version (id `97d377f8-9241-45ef-8964-61a4bc61964a`) via the ASC API with build 1 attached, What's New in both locales and the review notes, description and keywords carried forward; submitted through `reviewSubmissions` (state WAITING_FOR_REVIEW). Tagged `v1.5.0` and cut the GitHub release. The live 1.4.0 stays for sale until approval.
 - 2026-12-03: Diagnosed why Aura stopped updating for hours or days with no visible error and shipped the fix as **Aura 1.5.0 (build 1)**. Device logs showed AEMET answering 401 on every endpoint: it moved to 3-month keys, and it honours the `api_key` header and the `?api_key=` query form differently per key (some keys only work as one, some as the other). Aura had shown a generic error and silently parked refreshes for an hour after each 401. Now refresh failures and backoff are logged, a rejected or expiring key shows a notice in the hero under the weather conditions, Ajustes shows the key's expiry (read from the JWT `exp`), links to the renewal form and has a system Paste button, and `AEMETClient` tries the header first, falls back to the query form once and remembers the working form per key (a hash, never the key) in the App Group. Renewal can't be automated: AEMET has no key-issuing API, only a web form and two emails. Also reworked the moon (true phase, tilt toward the Sun, hidden below the horizon, Luna strip with a set stage and a sunrise countdown) and fixed the medium widget hour strip width. Tests 256, 0 failures. Android needs the same header and query fallback and expiry handling; that is the next piece of work.
 - 2026-10-17: Submitted **Aura 1.4.0 (build 1)** for App Store review. Created the 1.4.0 iOS version (id `eb0fac98-9e23-49d6-941e-4c0cf38b41d7`) via the ASC API with build 1 attached, What's New in both locales, and rewritten review notes; description, keywords and URLs carried forward. Submitted through `POST /v1/reviewSubmissions` (create submission, add the version as an item, PATCH `submitted: true`), which the shared key is allowed to do even though the old `appStoreVersionSubmissions` endpoint returns 403. State is WAITING_FOR_REVIEW and 1.3.0 stays live until approval. Closed the 1.4.0 follow-ups and the background refresh audit leftovers (TestFlight validation, external TestFlight group, on-device passes for 9b406f4 and 2bff0b9, 0xdead10cc Home Screen check) as done.
@@ -74,6 +75,14 @@
 
 ## Pending
 
+### 2.0.0: once App Review approves it
+- Release by hand, then place the header and search results images on the product page.
+- Merge `2.0.0` into `main` (this publishes the new privacy notice), update mira-web including one retaken screenshot, tag `v2.0.0` and create the GitHub release.
+
+### 2.1.0 (planned, not started)
+- In order: a remote file for AEMET's addresses with built-in defaults, scrolled text no longer running under the clock, the Explore sheet next to the corner menu, beaches as their own section, multicolumn on iPad and iPhone Duo, an App Clip and an app preview video.
+- If it has to be smaller, multicolumn moves to 2.2.0.
+
 ### Open product decision, not a 1.3.0 blocker
 - **Shared decision: the >24h-stale-cache policy.** Both platforms currently show a stale-but-real number plus a "Desactualizado" marker past 24h (identical behaviour today). If the contract should instead be a hard "honest blank" past N hours, decide it jointly with the aura-android session and apply it to both, or leave both as-is. Not a blocker either way, and confirmed still identical on both platforms.
 - **Parity scope reminder:** number parity is only defined on the phone forecast screen. iOS also has widgets, a Watch app, complications and a Lock Screen with no Android counterpart, so "identical numbers where comparable" is the bar, never "identical apps".
@@ -88,7 +97,8 @@
 - **1.3.0 is live (READY_FOR_SALE, confirmed in ASC 2026-10-10).**
 - **Next release needs a marketing-version bump, not just a build-number bump.** Discovered via the 2026-09-15 ASC dry-run validation: the 1.3.0 pre-release train is already closed to new build submissions. `docs/APP_STORE_SUBMISSION.md`'s live-version note is corrected to 1.3.0.
 
-### Android release parity (not started)
+### Android release parity (in progress)
+- The 2.0.0 changes are being ported in the aura-android repo, which tracks its own state.
 - **No Android 1.3.0 release has been cut this session.** iOS 1.3.0 is out for review; the Watch/national-forecast changes it carries are iOS/watchOS-only so there's nothing Android-side to port for this batch, but the Android app itself still sits at the 1.2.0 build reviewed on 2026-09-10.
 - **Closed testing vs. internal testing track**: `aura-android/BACKLOG.md` now correctly says 1.2.0 (`versionCode` 3) is live on Play's **closed testing** track, which counts toward Google's 20-testers/14-days production-access gate for new developer accounts, deviating from `docs/RELEASE.md`'s original internal-testing plan. Not resolved whether that's intentional; no Play Developer API access configured to verify independently.
 
