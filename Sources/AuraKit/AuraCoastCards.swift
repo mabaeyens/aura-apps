@@ -141,7 +141,8 @@ public struct AuraBeachCard: View {
     private func halves(_ day: BeachForecast.Day) -> some View {
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
             GridRow {
-                Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                // An empty Text, not Color.clear: a flexible filler here starves the two columns of width.
+                Text("")
                 Text(auraString("beach.morning"))
                 Text(auraString("beach.afternoon"))
             }

@@ -623,7 +623,8 @@ public extension WeatherSnapshot {
             bulletin: bulletin?.texto ?? (keepPreviousBulletin ? previousObserved?.bulletin : nil),
             bulletinPhenomenon: bulletin?.fenomenoSignificativo
                 ?? (keepPreviousBulletin ? previousObserved?.bulletinPhenomenon : nil),
-            updated: now
+            updated: now,
+            issued: issued
         )
     }
 

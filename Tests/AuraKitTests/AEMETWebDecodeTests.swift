@@ -76,7 +76,12 @@ final class AEMETWebDecodeTests: XCTestCase {
         // 14:30 UTC on the capture day, 15:30 in Madrid.
         let now = try XCTUnwrap(utc.date(from: DateComponents(year: 2027, month: 1, day: 1,
                                                               hour: 14, minute: 30)))
-        let s = WeatherSnapshot.make(location: madrid, daily: daily.forecast, hourly: hourly.forecast, now: now)
+        let s = WeatherSnapshot.make(location: madrid, daily: daily.forecast, hourly: hourly.forecast,
+                                     issued: daily.elaborado, now: now)
+
+        // AEMET's production time must reach the snapshot: the footer and its reuse terms depend on it.
+        XCTAssertEqual(s.issued, daily.elaborado)
+        XCTAssertEqual(s.resolved(at: now).issued, daily.elaborado)
 
         XCTAssertEqual(s.tempMax, 10)
         XCTAssertEqual(s.tempMin, 4)
