@@ -96,13 +96,9 @@ enum WatchBackgroundRefresher {
     /// No GPS here, unlike the foreground pull: a background task runs without the foreground When-In-Use
     /// grant, so re-resolving current location is unreliable. Instead it refreshes the last shown INE, which
     /// is what the complication renders. The 1h stale gate means a wake never burns an AEMET call on data
-    /// that is still fresh, and no key on the Watch means nothing to fetch with, so it bails quietly.
+    /// that is still fresh.
     static func performRefresh() async {
         bgLog.log("performRefresh started")
-        guard AuraKeychain.apiKey()?.isEmpty == false else {
-            bgLog.log("performRefresh bailed: no AEMET key")
-            return
-        }
         guard let ine = SharedCache.watchSelectedINE ?? SharedCache.activeINE else {
             bgLog.log("performRefresh bailed: no shown location")
             return

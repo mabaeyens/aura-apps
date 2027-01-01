@@ -76,6 +76,12 @@ public struct WeatherAlert: Codable, Sendable, Hashable, Identifiable {
 }
 
 public extension Array where Element == WeatherAlert {
+    /// The most severe still-active warning among a place's own zones (see `WarningZones`).
+    func topActive(forZones zones: [String], at now: Date = Date()) -> WeatherAlert? {
+        filter { zones.contains($0.zona) && $0.isActive(at: now) }
+            .max { $0.level.rank < $1.level.rank }
+    }
+
     /// The most severe still-active warning for a province, if any — what a card surfaces.
     func topActive(forProvince code: String, at now: Date = Date()) -> WeatherAlert? {
         filter { $0.provinceCode == code && $0.isActive(at: now) }

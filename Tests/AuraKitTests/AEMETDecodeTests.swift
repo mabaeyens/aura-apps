@@ -25,6 +25,27 @@ final class AEMETDecodeTests: XCTestCase {
 
     // MARK: - Daily (MunicipioForecast)
 
+    /// Day 0 of the capture writes its elapsed "00-24" wind block as 0 km/h with no direction. The days card
+    /// must take the first block that has data (12-24, SO 15) instead of showing calm.
+    func testDailyWindSkipsEmptyZeroBlock() throws {
+        let daily = try XCTUnwrap(JSONDecoder().decode([MunicipioForecast].self,
+                                                       from: fixtureData("municipio_diaria_28079")).first)
+        let hourly = try XCTUnwrap(JSONDecoder().decode([MunicipioHourly].self,
+                                                        from: fixtureData("municipio_horaria_28079")).first)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Europe/Madrid")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        let date = daily.prediccion.dia[0].fecha.prefix(10)
+        let now = try XCTUnwrap(formatter.date(from: "\(date) 12:00"))
+        let madrid = Location(ine: "28079", nombre: "Madrid", provincia: "Madrid",
+                              latitude: 40.4, longitude: -3.7)
+
+        let snapshot = WeatherSnapshot.make(location: madrid, daily: daily, hourly: hourly, now: now)
+
+        XCTAssertEqual(snapshot.days.first?.windSpeed, 15)
+    }
+
     func testMunicipioForecastDecodesRealCapture() throws {
         // AEMET wraps the forecast in a one-element array; decoding the array form is the real path.
         let arr = try JSONDecoder().decode([MunicipioForecast].self,

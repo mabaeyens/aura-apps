@@ -82,6 +82,7 @@ struct AuraAvisoComplication: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AuraAviso", provider: AuraComplicationProvider()) { entry in
             AuraAvisoComplicationView(entry: entry)
+                .widgetURL(AuraDeepLink.warningURL(for: entry.snapshot, at: entry.date))
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName(auraString("aviso.label"))

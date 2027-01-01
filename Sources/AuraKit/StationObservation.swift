@@ -188,7 +188,7 @@ public extension Array where Element == StationObservation {
 }
 
 /// Great-circle distance in kilometres (haversine).
-private func greatCircleKm(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
+func greatCircleKm(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
     let r = 6371.0
     let p = Double.pi / 180
     let dLat = (lat2 - lat1) * p

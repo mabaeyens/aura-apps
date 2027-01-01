@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='ISO-8859-15'?>
+<root id="esp1">
+  <elaborado>2026-12-31T12:46:41</elaborado>
+  <validez_ini>2027-01-01T00:00:00</validez_ini>
+  <validez_fin>2027-01-02T00:00:00</validez_fin>
+  <actualizacion/>
+  <prediccion>
+    <fenom_sign>
+      <p>Nevadas débiles durante la primera mitad del día en el oeste de los Pirineos y el Valle de Arán. Probables rachas de viento muy fuertes en el Cantábrico, Galicia y las zonas de montaña de los tercios norte y este. Precipitaciones con acumulados significativos en Galicia y Asturias, que continuarán el sábado. Temperaturas mínimas bajas en amplias zonas del interior.</p>
+      <p>
+        <br/>
+      </p>
+    </fenom_sign>
+    <txt_prediccion>
+      <p>El día de Año Nuevo continuará con inestabilidad en el norte peninsular asociado a una circulación atlántica y la borrasca Eric. Se prevén cielos muy nubosos o cubiertos en la mitad norte y precipitaciones en Galicia y en las montañas del tercio norte. Se espera que por la tarde se inicie un episodio con acumulados significativos en Galicia y Asturias. Nevará a partir de los 1200-1600 metros durante la primera mitad del día en el oeste de los Pirineos y en el valle de Arán. En el resto de la Península y en Baleares, se prevén cielos poco nubosos o despejados, tendiendo a cubrirse por el norte. En Canarias, intervalos de nubes medias y bajas y precipitaciones en el norte de las islas, menos probables en las más orientales.</p>
+      <p>Se esperan brumas y nieblas en las montañas de la mitad norte.</p>
+      <p>Las temperaturas máximas subirán en el Cantábrico y Galicia, subirán de forma débil en las montañas del centro y sur peninsular y bajarán en el resto de la Península y las islas. Las mínimas descenderán en general, salvo en Galicia y el Cantábrico, donde subirán. En los archipiélagos no se prevén cambios. Se esperan heladas débiles en las mesetas, en las zonas de montaña colindantes y en el sureste, moderadas en los Pirineos, la Ibérica y de forma puntual en la meseta y otras montañas.</p>
+      <p>Predominará el viento de componente oeste en la Península y Baleares, más intenso en la mitad norte y el tercio este peninsular. Será fuerte con probables rachas muy fuertes en el Cantábrico, Galicia y las zonas de montaña de los tercios norte y este. En Canarias, soplará el viento del nordeste, moderado.</p>
+    </txt_prediccion>
+  </prediccion>
+</root>

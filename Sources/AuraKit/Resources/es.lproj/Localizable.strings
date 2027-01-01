@@ -11,6 +11,7 @@
 "card.aqi.title"      = "Calidad del aire";
 "card.uv.title"       = "Índice UV";
 "card.radar.title"    = "Radar";
+"card.satellite.title" = "Satélite";
 "card.surface.title"  = "Análisis de superficie";
 "card.news.title"     = "Noticias";
 "card.forecast.title" = "Predicción";
@@ -43,10 +44,10 @@
 "metric.precipitation.full" = "precipitación";
 
 /* Error / status messages surfaced while talking to AEMET (the AEMET status text is server data) */
-"error.missingKey"  = "Falta la clave de AEMET. Añádela en Ajustes.";
+"error.missingKey"  = "Esta pantalla necesita una clave gratuita de AEMET. Puedes añadirla en Ajustes.";
 "error.rateLimited" = "Espera, necesito un minuto";
 "error.network"     = "Error de red (HTTP %d).";
-"error.invalidKey"  = "La clave AEMET no es válida o ha caducado. Vuelve a copiarla en Ajustes.";
+"error.invalidKey"  = "Tu clave de AEMET no es válida o ha caducado. La previsión sigue funcionando sin ella.";
 "error.aemetStatus" = "AEMET devolvió %1$d: %2$@";
 "error.decoding"    = "No se pudieron leer los datos de AEMET.";
 "error.offline"     = "Sin conexión. Se muestran los últimos datos disponibles.";
@@ -96,6 +97,7 @@
 
 /* Avisos (the phenomenon and level values come from AEMET; these are the generic chrome labels) */
 "aviso.label" = "Aviso";
+"aviso.show.a11y" = "Muestra el aviso completo";
 "aviso.none"  = "Sin avisos";
 "aviso.level" = "Nivel %@";
 
@@ -174,16 +176,21 @@
 /* Radar card (the site name comes from AEMET) */
 "radar.subtitle"       = "Radar de %1$@ · %2$@";
 "radar.rangeLine"      = "Reflectividad · alcance %d km";
+"satellite.subtitle" = "Infrarrojo de las %1$@ UTC · %2$@";
+"satellite.hint" = "Cuanto más blanca la nube, más fría y alta";
 "radar.weak"           = "Débil";
 "radar.moderate"       = "Moderada";
 "radar.strong"         = "Fuerte";
 "radar.torrential"     = "Torrencial";
 "radar.intensityScale" = "Escala de intensidad";
 "radar.intensityValue" = "De débil (verde) a torrencial o granizo (magenta)";
+"radar.intensityValue.blue" = "De débil (azul) a torrencial o granizo (rojo)";
 
 /* Tarjeta de análisis de superficie y su leyenda de símbolos. El mapa es de AEMET; las letras A/B se dejan como las publica. */
 "card.surface.a11y"               = "Mapa de análisis de superficie: isobaras, centros de presión y frentes. Pellizca para ampliar.";
+"card.satellite.a11y" = "Imagen de satélite en infrarrojo de Europa, el Atlántico y el norte de África. Pellizca para ampliar.";
 "surface.subtitle"                = "Análisis de las %1$@:00 UTC · %2$@";
+"surface.subtitle.forecast" = "Previsto para las %1$@:00 UTC · %2$@";
 "surface.legend.open"             = "Símbolos";
 "surface.legend.title"            = "Cómo leer el mapa";
 "surface.legend.subtitle"         = "El análisis de superficie muestra la configuración de presión y los frentes que dirigen el tiempo. Esto es lo que significa cada símbolo.";
@@ -332,7 +339,6 @@
 "today.more"                 = "MÁS";
 "today.scroll.a11yWithAlert" = "Desliza para ver más, incluido un aviso de %@";
 "today.scroll.a11y"          = "Desliza para ver más";
-"today.needKey"              = "Añade tu clave de AEMET en Ajustes para ver los datos.";
 "today.loadError"            = "No se pudieron obtener los datos.";
 "today.refreshFailed"         = "No se pudo actualizar. Datos de %@.";
 
@@ -347,11 +353,11 @@
 "settings.verify.offline"        = "Sin conexión. Comprueba tu red e inténtalo de nuevo.";
 "settings.verify.serverProblem"  = "AEMET no responde ahora mismo. El problema no parece ser la clave.";
 "settings.deleteKey"             = "Borrar clave";
-"settings.apiKey.section"        = "Clave API";
+"settings.apiKey.section"        = "Clave de AEMET (opcional)";
 "settings.keyStored"             = "Clave guardada en el Llavero.";
 "settings.keyNotStored"          = "No hay clave guardada.";
 "settings.keyUpdated"            = "Clave actualizada.";
-"settings.apiKey.footer"         = "Si la predicción deja de actualizarse, pide otra clave gratis en opendata.aemet.es y pégala aquí.";
+"settings.apiKey.footer"         = "Aura funciona sin clave. Una clave gratuita de opendata.aemet.es sirve de respaldo para cuando la web de AEMET falle.";
 "settings.background.section"    = "Apariencia";
 "settings.background.picker"     = "Fondo";
 /* Background scene family names — shared by the in-app/watch picker and the widget's own scene chooser */
@@ -377,7 +383,7 @@
 "settings.aboutRow"              = "Acerca de Aura";
 "settings.versionLabel"          = "Versión";
 "settings.deleteKey.confirmTitle" = "¿Borrar la clave de AEMET?";
-"settings.deleteKey.confirmBody" = "Dejarás de recibir datos hasta que vuelvas a introducir una clave.";
+"settings.deleteKey.confirmBody" = "Aura seguirá funcionando. Solo perderás el respaldo para cuando la web de AEMET falle.";
 
 /* Tip jar (the StoreKit product name and price in the a11y label come from the store) */
 "tip.error.failed"   = "No se pudo completar la propina. Inténtalo de nuevo.";
@@ -397,7 +403,7 @@
 "about.versionLabel"     = "Versión %@";
 "about.body"             = "Aura es una app del tiempo para iPhone y Apple Watch. Toma tu ubicación más cercana y te muestra la previsión de AEMET a todo color: en la propia app, en los widgets y en las complicaciones de la pantalla de bloqueo y del reloj. Se actualiza sola a medida que cambian los datos.\n\nDel latín aura: brisa, aire en movimiento, y también el halo de luz que rodea algo.\n\nLos datos vienen de repositorios de datos abiertos con acceso público: AEMET, MITECO y Copernicus. Aura es una app independiente: no está afiliada a AEMET, MITECO ni a ninguna entidad gubernamental, ni las representa. Todo ocurre en tu dispositivo: sin cuenta y sin servidores propios; solo se conecta a esas fuentes para traer los datos.";
 "about.credits.title"    = "Créditos";
-"about.credit.aemet"     = "Previsión, avisos, radar y UV máximo (OpenData)";
+"about.credit.aemet"     = "Previsión, avisos, radar, satélite (con EUMETSAT) y UV máximo";
 "about.credit.miteco"    = "Índice de calidad del aire (ICA · CC-BY 4.0)";
 "about.credit.copernicus" = "Índice UV por hora, vía Open-Meteo (CC-BY 4.0)";
 "about.credit.rtve"      = "El Tiempo, el parte diario";
@@ -413,8 +419,6 @@
 /* Onboarding pages (the aviso colours in the notify page are prose) */
 "onboarding.welcome.title"   = "Bienvenido a Aura";
 "onboarding.welcome.body"    = "El tiempo de AEMET sobre un cielo vivo, con el sol y la luna donde de verdad están a cada hora de tu ubicación.";
-"onboarding.key.title"       = "Tu clave de AEMET";
-"onboarding.key.body"        = "AEMET es pública y gratuita, pero necesitas tu propia clave, también gratis. Pídela con el botón y pégala aquí mismo. Podrás cambiarla cuando quieras en Ajustes.";
 "onboarding.everywhere.title" = "En toda la pantalla";
 "onboarding.everywhere.body" = "Widgets para la pantalla de inicio y la de bloqueo, y complicaciones para el Apple Watch: el tiempo de un vistazo, sin abrir la app.";
 "onboarding.notify.title"    = "¿Te aviso?";
@@ -422,22 +426,20 @@
 "onboarding.done.title"      = "Todo listo";
 "onboarding.done.body"       = "Añade tu ubicación y Aura hará el resto. Puedes volver a leer esto en Ayuda cuando quieras.";
 "onboarding.skip"            = "Pasar";
-"onboarding.requestKey"      = "Solicitar mi clave gratis";
-"onboarding.keyPlaceholder"  = "Pega aquí tu clave";
 "onboarding.keySaved"        = "Clave guardada";
 "onboarding.start"           = "Empezar";
 
 /* Help sheet. The sky-condition names in the legend are AEMET data and stay Spanish (kept as
    literals in the view). The UV band names also stay Spanish to mirror the on-device vocabulary;
    only the advice beside them localizes. Ajustes → Clave API and azul→rojo keep their arrows. */
-"help.apiKey.intro"      = "Aura muestra la previsión de AEMET, que es pública y gratuita. Para usarla necesitas tu propia clave, también gratis y personal. Las claves de AEMET duran 3 meses, así que tendrás que renovarla unas cuantas veces al año.";
+"help.apiKey.intro"      = "Aura muestra los datos de AEMET sin configurar nada. Una clave personal y gratuita de AEMET es opcional: sirve de respaldo para cuando la web de AEMET falle. Las claves duran 3 meses.";
 "help.step1"             = "Abre la página de AEMET (botón de abajo).";
 "help.step2"             = "Escribe tu correo y acepta las condiciones.";
 "help.step3"             = "AEMET te envía dos correos: confirma el enlace del primero y copia la clave del segundo (mira también en spam).";
 "help.step4"             = "Pégala en Ajustes → Clave API, o toca Pegar después de copiarla.";
 "help.requestKey"        = "Solicitar mi clave en AEMET";
 "help.yourKey.title"     = "Tu clave de AEMET";
-"help.yourKey.body"      = "Aura te avisa bajo el tiempo una semana antes de que caduque tu clave. Si la previsión deja de actualizarse, pide otra clave del mismo modo y vuelve a pegarla.";
+"help.yourKey.body"      = "Aura te avisa bajo el tiempo una semana antes de que caduque tu clave. Para conservar el respaldo, pide otra de la misma forma y pégala.";
 "help.sky.title"         = "Condiciones del cielo";
 "help.sky.body"          = "De noche, el sol de estos iconos se convierte en luna.";
 "help.tempMax.title"     = "Temperatura máxima";
@@ -491,8 +493,6 @@
 "help.icon.myLocation.body"  = "El lugar que se muestra, o usar el actual.";
 "help.icon.noLocation.title" = "Sin ubicación";
 "help.icon.noLocation.body"  = "Aún no hay ningún lugar elegido.";
-"help.icon.missingKey.title" = "Falta tu clave";
-"help.icon.missingKey.body"  = "Añade tu clave de AEMET en Ajustes.";
 "help.icon.keySaved.body"    = "Tu clave de AEMET está guardada en el Llavero.";
 "help.icon.add.title"        = "Añadir";
 "help.icon.add.body"         = "Guarda una ubicación nueva.";
@@ -513,7 +513,6 @@
 "watch.currentLocation"  = "Ubicación actual";
 "watch.location.title"   = "Ubicación";
 "watch.keyPresent"       = "Clave AEMET guardada";
-"watch.keyMissing"       = "Sin clave AEMET";
 "watch.updating"         = "Actualizando…";
 "watch.refreshNow"       = "Actualizar ahora";
 
@@ -573,6 +572,8 @@
 "freshness.bulletin.body"  = "El comentario en prosa es el boletín oficial de tu comunidad autónoma. AEMET lo emite una o dos veces al día y solo lo corrige si cambia lo previsto. Lleva su propia hora de elaboración (hora oficial).";
 "freshness.radar.title"    = "Radar";
 "freshness.radar.body"     = "La imagen del radar regional se renueva más o menos cada 10 minutos. Aura conserva el último fotograma 10 minutos antes de volver a pedirlo.";
+"freshness.satellite.title" = "Satélite";
+"freshness.satellite.body" = "AEMET publica una imagen de satélite cada hora. Aura pide la nueva al abrir la pantalla, como mucho una vez cada 10 minutos, o al tirar para actualizar.";
 "freshness.uv.title"       = "Índice UV";
 "freshness.uv.body"        = "El número grande es el máximo diario con cielo despejado que prevé AEMET, un valor para todo el día, no el de ahora. La curva por horas de debajo viene de CAMS y sí muestra cómo sube y baja el UV a lo largo del día.";
 "freshness.air.title"      = "Calidad del aire";

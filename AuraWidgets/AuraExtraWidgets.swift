@@ -105,7 +105,7 @@ struct AuraAvisoWidget: Widget {
                                provider: AuraProvider()) { entry in
             AuraAvisoEntryView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
-                .widgetURL(entry.deepLink)
+                .auraWidgetURL(entry, warningFamilies: [.accessoryCircular, .accessoryInline])
         }
         .configurationDisplayName(auraString("aviso.label"))
         .description(auraString("widget.aviso.desc"))
@@ -142,7 +142,7 @@ struct AuraHomeWidget: Widget {
                                provider: AuraHomeProvider()) { entry in
             AuraHomeEntryView(entry: entry)
                 .containerBackground(for: .widget) { AuraHomeBackground(entry: entry) }
-                .widgetURL(entry.deepLink)
+                .auraWidgetURL(entry, warningFamilies: [.systemSmall])
         }
         .configurationDisplayName("Aura")
         .description(auraString("widget.home.desc"))

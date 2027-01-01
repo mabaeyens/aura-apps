@@ -1,0 +1,270 @@
+<?xml version='1.0' encoding='ISO-8859-15'?>
+<root>
+  <elaborado utc="2027-01-01T16:14:17" local="2027-01-01T17:14:17"/>
+  <estacion id_s="3195" id_c="3195" nombre="Madrid, Retiro" ccaa="mad" hora_ultimo_dato_disponible="2027-01-01T17:00:00">
+    <periodo utc="2026-12-31T17:00:00" local="2026-12-31T18:00:00">
+      <temperatura>9.1</temperatura>
+      <vel_viento>12</vel_viento>
+      <dir_viento>NW</dir_viento>
+      <vel_racha>35</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>944.0</presion>
+      <humedad>49.0</humedad>
+      <tendencia>0.9</tendencia>
+    </periodo>
+    <periodo utc="2026-12-31T18:00:00" local="2026-12-31T19:00:00">
+      <temperatura>8.0</temperatura>
+      <vel_viento>10</vel_viento>
+      <dir_viento>NW</dir_viento>
+      <vel_racha>25</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>944.7</presion>
+      <humedad>58.0</humedad>
+      <tendencia>1.5</tendencia>
+    </periodo>
+    <periodo utc="2026-12-31T19:00:00" local="2026-12-31T20:00:00">
+      <temperatura>7.3</temperatura>
+      <vel_viento>9</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>24</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.3</presion>
+      <humedad>58.0</humedad>
+      <tendencia>1.5</tendencia>
+    </periodo>
+    <periodo utc="2026-12-31T20:00:00" local="2026-12-31T21:00:00">
+      <temperatura>6.6</temperatura>
+      <vel_viento>9</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>19</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.6</presion>
+      <humedad>61.0</humedad>
+      <tendencia>1.6</tendencia>
+    </periodo>
+    <periodo utc="2026-12-31T21:00:00" local="2026-12-31T22:00:00">
+      <temperatura>6.0</temperatura>
+      <vel_viento>8</vel_viento>
+      <dir_viento>NW</dir_viento>
+      <vel_racha>22</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.7</presion>
+      <humedad>66.0</humedad>
+      <tendencia>1.0</tendencia>
+    </periodo>
+    <periodo utc="2026-12-31T22:00:00" local="2026-12-31T23:00:00">
+      <temperatura>5.9</temperatura>
+      <vel_viento>10</vel_viento>
+      <dir_viento>NW</dir_viento>
+      <vel_racha>22</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.6</presion>
+      <humedad>66.0</humedad>
+      <tendencia>0.3</tendencia>
+    </periodo>
+    <periodo utc="2026-12-31T23:00:00" local="2027-01-01T00:00:00">
+      <temperatura>5.3</temperatura>
+      <vel_viento>8</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>22</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.9</presion>
+      <humedad>68.0</humedad>
+      <tendencia>0.3</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T00:00:00" local="2027-01-01T01:00:00">
+      <temperatura>4.8</temperatura>
+      <vel_viento>10</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>21</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>946.0</presion>
+      <humedad>70.0</humedad>
+      <tendencia>0.3</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T01:00:00" local="2027-01-01T02:00:00">
+      <temperatura>5.3</temperatura>
+      <vel_viento>14</vel_viento>
+      <dir_viento>NW</dir_viento>
+      <vel_racha>29</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.3</presion>
+      <humedad>68.0</humedad>
+      <tendencia>-0.3</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T02:00:00" local="2027-01-01T03:00:00">
+      <temperatura>5.8</temperatura>
+      <vel_viento>18</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>39</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.6</presion>
+      <humedad>65.0</humedad>
+      <tendencia>-0.3</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T03:00:00" local="2027-01-01T04:00:00">
+      <temperatura>4.8</temperatura>
+      <vel_viento>8</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>31</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.2</presion>
+      <humedad>70.0</humedad>
+      <tendencia>-0.8</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T04:00:00" local="2027-01-01T05:00:00">
+      <temperatura>4.4</temperatura>
+      <vel_viento>8</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>23</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.1</presion>
+      <humedad>71.0</humedad>
+      <tendencia>-0.2</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T05:00:00" local="2027-01-01T06:00:00">
+      <temperatura>4.7</temperatura>
+      <vel_viento>9</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>27</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>944.7</presion>
+      <humedad>69.0</humedad>
+      <tendencia>-0.9</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T06:00:00" local="2027-01-01T07:00:00">
+      <temperatura>4.3</temperatura>
+      <vel_viento>13</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>21</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>944.9</presion>
+      <humedad>70.0</humedad>
+      <tendencia>-0.3</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T07:00:00" local="2027-01-01T08:00:00">
+      <temperatura>5.1</temperatura>
+      <vel_viento>10</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>32</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>944.9</presion>
+      <humedad>66.0</humedad>
+      <tendencia>-0.2</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T08:00:00" local="2027-01-01T09:00:00">
+      <temperatura>4.7</temperatura>
+      <vel_viento>19</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>33</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>944.9</presion>
+      <humedad>71.0</humedad>
+      <tendencia>0.2</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T09:00:00" local="2027-01-01T10:00:00">
+      <temperatura>5.2</temperatura>
+      <vel_viento>9</vel_viento>
+      <dir_viento>W</dir_viento>
+      <vel_racha>28</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.5</presion>
+      <humedad>72.0</humedad>
+      <tendencia>0.6</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T10:00:00" local="2027-01-01T11:00:00">
+      <temperatura>6.9</temperatura>
+      <vel_viento>9</vel_viento>
+      <dir_viento>SW</dir_viento>
+      <vel_racha>16</vel_racha>
+      <dir_racha>NW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>945.3</presion>
+      <humedad>67.0</humedad>
+      <tendencia>0.4</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T11:00:00" local="2027-01-01T12:00:00">
+      <temperatura>7.7</temperatura>
+      <vel_viento>12</vel_viento>
+      <dir_viento>SW</dir_viento>
+      <vel_racha>23</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>944.9</presion>
+      <humedad>62.0</humedad>
+      <tendencia>0.0</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T12:00:00" local="2027-01-01T13:00:00">
+      <temperatura>8.4</temperatura>
+      <vel_viento>11</vel_viento>
+      <dir_viento>SW</dir_viento>
+      <vel_racha>25</vel_racha>
+      <dir_racha>W</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>943.8</presion>
+      <humedad>60.0</humedad>
+      <tendencia>-1.7</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T13:00:00" local="2027-01-01T14:00:00">
+      <temperatura>9.2</temperatura>
+      <vel_viento>15</vel_viento>
+      <dir_viento>SW</dir_viento>
+      <vel_racha>26</vel_racha>
+      <dir_racha>SW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>943.0</presion>
+      <humedad>60.0</humedad>
+      <tendencia>-2.3</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T14:00:00" local="2027-01-01T15:00:00">
+      <temperatura>9.1</temperatura>
+      <vel_viento>14</vel_viento>
+      <dir_viento>SW</dir_viento>
+      <vel_racha>31</vel_racha>
+      <dir_racha>SW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>942.6</presion>
+      <humedad>59.0</humedad>
+      <tendencia>-2.3</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T15:00:00" local="2027-01-01T16:00:00">
+      <temperatura>8.8</temperatura>
+      <vel_viento>18</vel_viento>
+      <dir_viento>SW</dir_viento>
+      <vel_racha>37</vel_racha>
+      <dir_racha>SW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>942.4</presion>
+      <humedad>60.0</humedad>
+      <tendencia>-1.4</tendencia>
+    </periodo>
+    <periodo utc="2027-01-01T16:00:00" local="2027-01-01T17:00:00">
+      <temperatura>8.6</temperatura>
+      <vel_viento>16</vel_viento>
+      <dir_viento>SW</dir_viento>
+      <vel_racha>32</vel_racha>
+      <dir_racha>SW</dir_racha>
+      <precipitacion>0.0</precipitacion>
+      <presion>942.3</presion>
+      <humedad>66.0</humedad>
+      <tendencia>-0.7</tendencia>
+    </periodo>
+  </estacion>
+</root>

@@ -15,7 +15,9 @@ guard !key.isEmpty else {
 let client = AEMETClient(apiKey: key)
 
 do {
-    if args.first == "boletin" {
+    if args.first == "parity" {
+        exit(await runParity(client: client, ines: Array(args.dropFirst())) ? 0 : 1)
+    } else if args.first == "boletin" {
         // The community narrative that covers today, resolved from OpenData (hoy-or-manana-archive).
         //   AEMET_API_KEY=... swift run aura-smoke boletin [provincia]   (default: 28 = Madrid → mad)
         let provincia = args.dropFirst().first ?? "28"
@@ -98,6 +100,6 @@ do {
         }
     }
 } catch {
-    FileHandle.standardError.write(Data("Smoke failed: \(error)\n".utf8))
+    FileHandle.standardError.write(Data("Smoke failed: \(safeDescription(error))\n".utf8))
     exit(1)
 }

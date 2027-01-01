@@ -51,6 +51,7 @@ struct TodayView: View {
     @State private var snapshot: WeatherSnapshot?
     @State private var radar: AuraRadarInfo?
     @State private var surface: AuraSurfaceInfo?
+    @State private var satellite: AuraSatelliteInfo?
     @State private var national: AuraNationalInfo?
     @State private var news: [NewsItem] = []
     @State private var isLoading = false
@@ -149,6 +150,12 @@ struct TodayView: View {
     /// and tints the "MÁS" scroll hint, so an active warning is visible before the user reaches its card.
     private var activeAlert: WeatherAlert? { displaySnapshot?.activeAlert(at: Date()) }
 
+    /// The asked-for warning's place, once its warning card is on screen.
+    private var warningTarget: String? {
+        guard let ine = store.pendingWarningINE, ine == displaySnapshot?.ine, activeAlert != nil else { return nil }
+        return ine
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -185,6 +192,10 @@ struct TodayView: View {
             }
         }
         .task(id: store.selectedINE) { await load(force: false) }
+        // A warning asked for from a widget must not open behind a sheet.
+        .onChange(of: store.pendingWarningINE) { _, ine in
+            if ine != nil { route = nil }
+        }
         // Returning from the background re-reads the cache (the throttle in `load` still skips a fetch
         // when the on-screen data is recent), so the app catches up with the widgets instead of freezing
         // on the state it was suspended in.
@@ -289,7 +300,11 @@ struct TodayView: View {
             .shadow(color: .black.opacity(0.35), radius: 5, y: 1)
             .padding(.bottom, 8)
             .opacity(atTop ? 1 : 0)
-            .allowsHitTesting(false)
+            // With a warning, the hint is also a button that goes to it.
+            .contentShape(Rectangle())
+            .onTapGesture { store.pendingWarningINE = displaySnapshot?.ine }
+            .allowsHitTesting(atTop && activeAlert != nil)
+            .accessibilityAddTraits(activeAlert != nil ? .isButton : [])
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(activeAlert.map { auraString("today.scroll.a11yWithAlert", $0.phenomenon ?? $0.event) } ?? auraString("today.scroll.a11y"))
             .environment(\.colorScheme, .dark)
@@ -301,50 +316,62 @@ struct TodayView: View {
         // The hero fills the first screen (see `heroFillHeight`), so `geo` gives it the scroll viewport
         // height and the cards start just below the fold — the clean sky + landscape read on their own.
         GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 14) {
-                    if !store.apiKeyPresent { keyBanner }
-
-                    if let snap = displaySnapshot {
-                        if store.apiKeyPresent, refreshKeyRejected || SharedCache.keyRejected {
-                            // AEMET said the key is expired or invalid: say that, not a generic "couldn't update".
-                            notice {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Label(auraString("error.invalidKey"), systemImage: "key")
-                                    Text(auraString("settings.key.requestSteps")).font(.footnote)
-                                    Link(destination: AuraKeychain.requestURL) {
-                                        Label(auraString("settings.key.request"), systemImage: "arrow.up.right.square")
-                                    }
-                                    KeyPasteButton { saved in
-                                        if saved { refreshKeyRejected = false; Task { await load(force: true) } }
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(spacing: 14) {
+                        if let snap = displaySnapshot {
+                            if store.apiKeyPresent, refreshKeyRejected || SharedCache.keyRejected {
+                                // AEMET said the key is expired or invalid: say that, not a generic "couldn't update".
+                                notice {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Label(auraString("error.invalidKey"), systemImage: "key")
+                                        Text(auraString("settings.key.requestSteps")).font(.footnote)
+                                        Link(destination: AuraKeychain.requestURL) {
+                                            Label(auraString("settings.key.request"), systemImage: "arrow.up.right.square")
+                                        }
+                                        KeyPasteButton { saved in
+                                            if saved { refreshKeyRejected = false; Task { await load(force: true) } }
+                                        }
                                     }
                                 }
+                            } else if refreshFailedWithCache, snap.freshness(at: displayNow) != .fresh {
+                                notice { Label(auraString("today.refreshFailed", AuraTime.stamp(snap.updated, now: displayNow)),
+                                               systemImage: "wifi.slash") }
                             }
-                        } else if refreshFailedWithCache, snap.freshness(at: displayNow) != .fresh {
-                            notice { Label(auraString("today.refreshFailed", AuraTime.stamp(snap.updated, now: displayNow)),
-                                           systemImage: "wifi.slash") }
+                            AuraForecastStack(snapshot: snap, size: .phone, now: displayNow,
+                                              radar: radar, surface: surface, satellite: satellite,
+                                              national: national, news: news,
+                                              heroFillHeight: geo.size.height)
+                        } else if isLoading {
+                            notice { HStack(spacing: 8) { ProgressView().tint(.white); Text(auraString("common.loading")) } }
+                        } else if let errorMessage {
+                            notice { Label(errorMessage, systemImage: "exclamationmark.triangle") }
                         }
-                        AuraForecastStack(snapshot: snap, size: .phone, now: displayNow,
-                                          radar: radar, surface: surface, national: national, news: news,
-                                          heroFillHeight: geo.size.height)
-                    } else if isLoading {
-                        notice { HStack(spacing: 8) { ProgressView().tint(.white); Text(auraString("common.loading")) } }
-                    } else if let errorMessage {
-                        notice { Label(errorMessage, systemImage: "exclamationmark.triangle") }
                     }
+                    .padding(.horizontal, 16)
+                    // On iPad and Mac the window is far wider than a phone; cap the card column to a comfortable
+                    // reading width and centre it, so the cards sit inset over a full-bleed sky instead of
+                    // stretching the full window width. iPhone (compact) keeps the full width.
+                    .frame(maxWidth: hSizeClass == .regular ? Self.columnMaxWidth : .infinity)
+                    .frame(maxWidth: .infinity)   // centre the capped column in the scroll view's full width
+                    .padding(.top, 40)      // start the editorial text a touch lower, off the status bar
+                    .padding(.bottom, 64)   // let the sky's horizon breathe below the last card
                 }
-                .padding(.horizontal, 16)
-                // On iPad and Mac the window is far wider than a phone; cap the card column to a comfortable
-                // reading width and centre it, so the cards sit inset over a full-bleed sky instead of
-                // stretching the full window width. iPhone (compact) keeps the full width.
-                .frame(maxWidth: hSizeClass == .regular ? Self.columnMaxWidth : .infinity)
-                .frame(maxWidth: .infinity)   // centre the capped column in the scroll view's full width
-                .padding(.top, 40)      // start the editorial text a touch lower, off the status bar
-                .padding(.bottom, 64)   // let the sky's horizon breathe below the last card
+                .scrollContentBackground(.hidden)
+                .modifier(FadeHintAtTop(atTop: $atTop))   // fade the "MÁS" hint out the moment we leave the top
+                .refreshable { await load(force: true) }
+                .environment(\.auraShowWarning) { store.pendingWarningINE = displaySnapshot?.ine }
+                // A tapped warning sign, here or on a widget: go to the warning card once it is on screen.
+                .task(id: warningTarget) {
+                    guard warningTarget != nil else { return }
+                    try? await Task.sleep(for: .milliseconds(250))   // let the stack lay out
+                    guard !Task.isCancelled else { return }
+                    withAnimation {
+                        reader.scrollTo(AuraForecastStack.warningAnchor, anchor: UnitPoint(x: 0.5, y: 0.12))
+                    }
+                    store.pendingWarningINE = nil
+                }
             }
-            .scrollContentBackground(.hidden)
-            .modifier(FadeHintAtTop(atTop: $atTop))   // fade the "MÁS" hint out the moment we leave the top
-            .refreshable { await load(force: true) }
         }
     }
 
@@ -357,10 +384,6 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    private var keyBanner: some View {
-        notice { Label(auraString("today.needKey"), systemImage: "key") }
     }
 
     private func load(force: Bool) async {
@@ -376,11 +399,6 @@ struct TodayView: View {
         if force, let at = lastForcedAt, Date().timeIntervalSince(at) < Self.forceInterval {
             return
         }
-        guard store.apiKeyPresent else {
-            errorMessage = nil // handled by the key banner
-            return
-        }
-        // Only start the cooldown once we're actually about to fetch (a keyless pull above never fired).
         if force { lastForcedAt = Date() }
         isLoading = true
         errorMessage = nil
@@ -415,6 +433,7 @@ struct TodayView: View {
             refreshFailedWithCache = refreshError != nil
             refreshKeyRejected = refreshError == auraString("error.invalidKey")
             await loadRadar(for: location, force: force)
+            await loadSatellite(force: force)
             await loadSurface()
             await loadNational(force: force)
             news = await NewsService.latest(force: force)
@@ -423,6 +442,8 @@ struct TodayView: View {
             errorMessage = refreshError ?? (SharedCache.keyRejected ? auraString("error.invalidKey") : auraString("today.loadError"))
         }
         isLoading = false
+        // Nothing to go to (the warning has since ended): drop the request, so it can't fire later.
+        if activeAlert == nil { store.pendingWarningINE = nil }
     }
 
     /// Fetch (or reuse the ≤10-min cache of) the nearest regional radar frame and decode it for the
@@ -430,7 +451,14 @@ struct TodayView: View {
     private func loadRadar(for location: Location, force: Bool) async {
         guard let frame = await RadarService.frame(for: location, force: force),
               let image = UIImage(data: frame.data) else { radar = nil; return }
-        radar = AuraRadarInfo(image: Image(uiImage: image), siteName: frame.siteName, time: frame.time)
+        radar = AuraRadarInfo(image: Image(uiImage: image), siteName: frame.siteName, time: frame.time,
+                              websiteScale: frame.isWebsite)
+    }
+
+    /// The latest satellite picture, one for the whole country. A miss leaves the card out.
+    private func loadSatellite(force: Bool) async {
+        guard let frame = await SatelliteService.frame(force: force) else { satellite = nil; return }
+        satellite = AuraSatelliteInfo(image: Image(uiImage: frame.image), time: frame.time)
     }
 
     /// Fetch (or reuse the cache of) AEMET's surface analysis map and hand it to the card already decoded
@@ -439,7 +467,8 @@ struct TodayView: View {
     /// turns over and otherwise serves disk, keeping the AEMET budget flat. A miss just leaves `surface` nil.
     private func loadSurface() async {
         guard let frame = await SurfaceAnalysisService.frame() else { surface = nil; return }
-        surface = AuraSurfaceInfo(image: Image(uiImage: frame.image), issue: frame.issue)
+        surface = AuraSurfaceInfo(image: Image(uiImage: frame.image), issue: frame.issue,
+                                  isForecast: frame.isForecast)
     }
 
     /// Fetch (or reuse the ≤6 h cache of) today's national forecast for the card, and hand the card the

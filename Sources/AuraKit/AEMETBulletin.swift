@@ -200,7 +200,7 @@ enum AEMETBulletinParser {
     }
 
     /// True when section A says there are no significant phenomena (e.g. "No se esperan.").
-    private static func isNoPhenomena(_ text: String) -> Bool {
+    static func isNoPhenomena(_ text: String) -> Bool {
         let low = text.lowercased()
         if low.isEmpty { return true }
         return low.hasPrefix("no se esperan")

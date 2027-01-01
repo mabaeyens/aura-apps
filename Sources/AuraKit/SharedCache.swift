@@ -104,6 +104,20 @@ public enum SharedCache {
         }
     }
 
+    private static let forecastIssuedKey = "AuraKit.forecastIssued"
+
+    /// When AEMET produced the web forecast last cached for a municipality, so an older copy served by a lagging
+    /// cache never replaces it.
+    public static func forecastIssued(forINE ine: String) -> Date? {
+        (groupDefaults?.dictionary(forKey: forecastIssuedKey) as? [String: Date])?[ine]
+    }
+
+    public static func setForecastIssued(_ date: Date, forINE ine: String) {
+        var all = (groupDefaults?.dictionary(forKey: forecastIssuedKey) as? [String: Date]) ?? [:]
+        all[ine] = date
+        groupDefaults?.set(all, forKey: forecastIssuedKey)
+    }
+
     private static let keyRejectedKey = "AuraKit.keyRejected"
 
     /// True while the current backoff was earned by AEMET rejecting the key (401/403, "expirado"), as

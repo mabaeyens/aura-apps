@@ -2,7 +2,7 @@ import AuraKit
 import SwiftUI
 
 /// First-run introduction, shown once (gated by `@AppStorage("hasOnboardedV1")` in `RootView`). A few
-/// swipeable pages over the live sky that say what Aura is, that it needs a free AEMET key, and where its
+/// swipeable pages over the live sky that say what Aura is and where its
 /// widgets live — with a **Pasar** (skip) button so anyone who just wants the weather can jump straight in.
 struct OnboardingView: View {
     /// Called when the user finishes the last page or taps Pasar; `RootView` flips its stored flag and
@@ -10,26 +10,17 @@ struct OnboardingView: View {
     let onFinish: () -> Void
 
     @State private var page = 0
-    /// The key the user pastes on the AEMET page — saved to the Keychain inline, so onboarding never has to
-    /// send them off to Ajustes to finish. Cleared to empty after a save; `keySaved` lights the confirmation.
-    @State private var keyInput = ""
-    @State private var keySaved = false
-    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The notification preference picked on the notifications page. Editable later in Ajustes; shared
     /// with the background-refresh path via `NotificationLevel.storageKey`.
     @AppStorage(NotificationLevel.storageKey) private var notifyLevel: NotificationLevel = .off
 
-    /// AEMET's self-service page — the same one Ajustes and Ayuda point at.
-    private let apiKeyURL = URL(string: "https://opendata.aemet.es/centrodedescargas/altaUsuario")!
-
     private struct Page: Identifiable {
         let id = UUID()
         let icon: String
         let title: String
         let body: String
-        var showsKeyButton = false
         var showsNotifyChoice = false
     }
 
@@ -37,10 +28,6 @@ struct OnboardingView: View {
         Page(icon: "sun.max.fill",
              title: auraString("onboarding.welcome.title"),
              body: auraString("onboarding.welcome.body")),
-        Page(icon: "key.fill",
-             title: auraString("onboarding.key.title"),
-             body: auraString("onboarding.key.body"),
-             showsKeyButton: true),
         Page(icon: "square.grid.2x2.fill",
              title: auraString("onboarding.everywhere.title"),
              body: auraString("onboarding.everywhere.body")),
@@ -112,57 +99,6 @@ struct OnboardingView: View {
             }
             .foregroundStyle(.white)
             .padding(.horizontal, 8)
-
-            if item.showsKeyButton {
-                VStack(spacing: 14) {
-                    Button {
-                        openURL(apiKeyURL)
-                    } label: {
-                        Label(auraString("onboarding.requestKey"), systemImage: "arrow.up.right.square")
-                            .font(.callout.weight(.semibold))
-                            .padding(.horizontal, 18).padding(.vertical, 10)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .foregroundStyle(.white)
-                    }
-
-                    // Paste-and-save right here: no trip to Ajustes to finish setup.
-                    HStack(spacing: 8) {
-                        SecureField(auraString("onboarding.keyPlaceholder"), text: $keyInput)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .foregroundStyle(.white)
-                            .tint(.white)
-                            .padding(.horizontal, 14).padding(.vertical, 11)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            // Only a fresh edit clears the confirmation. Saving blanks the field itself,
-                            // which fires this too — guarding on a non-empty value keeps that from wiping
-                            // the "Clave guardada" check the moment it appears.
-                            .onChange(of: keyInput) { _, newValue in
-                                if !newValue.isEmpty { keySaved = false }
-                            }
-                        Button {
-                            AuraKeychain.setAPIKey(keyInput.trimmingCharacters(in: .whitespaces))
-                            keyInput = ""
-                            keySaved = true
-                        } label: {
-                            Text(auraString("common.save"))
-                                .font(.callout.weight(.semibold))
-                                .padding(.horizontal, 16).padding(.vertical, 11)
-                                .background(.white, in: Capsule())
-                                .foregroundStyle(.black)
-                        }
-                        .disabled(keyInput.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-
-                    if keySaved {
-                        Label(auraString("onboarding.keySaved"), systemImage: "checkmark.seal.fill")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .transition(.opacity)
-                    }
-                }
-                .animation(reduceMotion ? nil : .default, value: keySaved)
-            }
 
             if item.showsNotifyChoice {
                 VStack(spacing: 10) {

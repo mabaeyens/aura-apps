@@ -2,54 +2,68 @@ import AuraKit
 import Foundation
 import UIKit
 
-/// Fetches AEMET's surface analysis chart (isobars, pressure centres, fronts), cached on disk with a
-/// 12-hour TTL — the cadence AEMET reissues it (nominally 00 and 12 UTC). Like the radar service it's
-/// lazy, app-process only, and its image bytes stay out of the App-Group snapshot. The heavy single-frame
-/// GIF is stored rotated 90° counter-clockwise by AEMET, so it's decoded and turned once here into a plain
-/// wide landscape image. Cache files are named by issue slot, so keeping a short history later is trivial.
+/// Fetches AEMET's surface chart (isobars, pressure centres, fronts), cached on disk. Like the radar service
+/// it's lazy, app-process only, and its image bytes stay out of the App-Group snapshot.
+///
+/// The website, which needs no key, has one run a day: the 12 UTC analysis and its forecast for 00 UTC (see
+/// `SurfaceChart`). The OpenData analysis is the fallback when there is a key. Its GIF is stored rotated 90°
+/// counter-clockwise, so a portrait image is turned once here. Cache files are named by valid time.
 enum SurfaceAnalysisService {
-    /// A decoded surface analysis map: the already-upright landscape image and its nominal issue time.
+    /// A decoded surface map: the upright landscape image and the time it is valid for.
     struct Frame {
         let image: UIImage
         let issue: Date
+        /// The 12-hour forecast for that time, not an analysis of it.
+        var isForecast = false
     }
 
-    /// The chart is reissued every ~12 h; don't re-fetch inside that window.
-    private static let ttl: TimeInterval = 12 * 60 * 60
+    /// Today's analysis appears a couple of hours after 12 UTC; until then, ask at most this often.
+    private static let retryInterval: TimeInterval = 30 * 60
 
     private static let cachePrefix = "surface-"
+    private static let forecastSuffix = "-f"
 
     private static func cacheURL(slot: String) -> URL {
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         return dir.appendingPathComponent("\(cachePrefix)\(slot).img")
     }
 
-    /// The latest surface analysis map, served from disk when the fetch marker is inside the 12-h window,
-    /// otherwise fetched fresh. Returns nil only when there's no key/network AND nothing cached to fall
-    /// back on — the card then simply doesn't appear. `force` bypasses the freshness gate (pull-to-refresh).
-    static func frame(force: Bool = false) async -> Frame? {
-        let issue = nominalIssue()
-        let url = cacheURL(slot: slotString(issue))
+    private static func cacheURL(for chart: SurfaceChart) -> URL {
+        cacheURL(slot: slotString(chart.validTime) + (chart.isForecast ? forecastSuffix : ""))
+    }
 
-        // Inside the 12-h window with the current slot on disk: serve it, zero AEMET calls.
+    private static func loadFrame(for chart: SurfaceChart) -> Frame? {
+        loadFrame(at: cacheURL(for: chart), issue: chart.validTime, isForecast: chart.isForecast)
+    }
+
+    /// The latest surface map. Returns nil only when every source fails and nothing is cached: the card then
+    /// simply doesn't appear. `force` skips the wait between attempts.
+    static func frame(force: Bool = false) async -> Frame? {
+        let charts = SurfaceChart.candidates()
+        if let best = charts.first, let cached = loadFrame(for: best) { return cached }
         if !force,
            let last = SharedCache.lastSurfaceAnalysisFetch,
-           Date().timeIntervalSince(last) < ttl,
-           let cached = loadFrame(at: url, issue: issue) {
+           Date().timeIntervalSince(last) < retryInterval,
+           let cached = newestCachedFrame() {
             return cached
         }
-        guard let client = AEMETService.client() else {
-            return newestCachedFrame()   // offline: any stale map beats none
+        SharedCache.lastSurfaceAnalysisFetch = Date()
+
+        let web = AEMETWebClient()
+        for chart in charts {
+            if let cached = loadFrame(for: chart) { return cached }
+            if let data = try? await web.surfaceChart(chart), let image = decode(data) {
+                try? data.write(to: cacheURL(for: chart))       // cache the raw bytes
+                return Frame(image: image, issue: chart.validTime, isForecast: chart.isForecast)
+            }
         }
-        do {
-            let data = try await client.surfaceAnalysis()
-            guard let image = decodeRotated(data) else { return newestCachedFrame() }
-            try? data.write(to: url)                       // cache the RAW bytes, keyed by issue slot
-            SharedCache.lastSurfaceAnalysisFetch = Date()
+        if let client = AEMETService.client(), let data = try? await client.surfaceAnalysis(),
+           let image = decode(data) {
+            let issue = nominalIssue()
+            try? data.write(to: cacheURL(slot: slotString(issue)))
             return Frame(image: image, issue: issue)
-        } catch {
-            return newestCachedFrame()
         }
+        return newestCachedFrame()   // offline: any stale map beats none
     }
 
     /// Delete surface maps left in the Caches directory that are older than `maxAge` (default 3 days).
@@ -70,37 +84,28 @@ enum SurfaceAnalysisService {
 
     // MARK: - Cache reads
 
-    /// Decode and rotate the raw bytes cached at `url`, tagged with `issue`. Nil if absent or undecodable.
-    private static func loadFrame(at url: URL, issue: Date) -> Frame? {
-        guard let data = try? Data(contentsOf: url), let image = decodeRotated(data) else { return nil }
-        return Frame(image: image, issue: issue)
+    /// Decode the raw bytes cached at `url`, tagged with `issue`. Nil if absent or undecodable.
+    private static func loadFrame(at url: URL, issue: Date, isForecast: Bool) -> Frame? {
+        guard let data = try? Data(contentsOf: url), let image = decode(data) else { return nil }
+        return Frame(image: image, issue: issue, isForecast: isForecast)
     }
 
-    /// The newest surface map still on disk, whatever its age — the offline / fetch-failed fallback. Its
-    /// issue time is recovered from the filename slot, falling back to the file's modification date.
+    /// The cached map with the latest valid time, the offline and fetch-failed fallback.
     private static func newestCachedFrame() -> Frame? {
-        let fm = FileManager.default
-        let dir = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        guard let files = try? fm.contentsOfDirectory(at: dir,
-                                                      includingPropertiesForKeys: [.contentModificationDateKey]) else { return nil }
-        let maps = files.filter { $0.lastPathComponent.hasPrefix(cachePrefix) }
-        let newest = maps.max { a, b in
-            let da = (try? a.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-            let db = (try? b.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-            return da < db
-        }
-        guard let url = newest, let data = try? Data(contentsOf: url), let image = decodeRotated(data) else { return nil }
-        let issue = issue(fromSlotFile: url) ?? modificationDate(of: url) ?? Date()
-        return Frame(image: image, issue: issue)
+        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        let maps = files.compactMap { url -> (URL, Date)? in issue(fromSlotFile: url).map { (url, $0) } }
+        guard let (url, issue) = maps.max(by: { $0.1 < $1.1 }) else { return nil }
+        let isForecast = url.deletingPathExtension().lastPathComponent.hasSuffix(forecastSuffix)
+        return loadFrame(at: url, issue: issue, isForecast: isForecast)
     }
 
     // MARK: - Decode + rotate
 
-    /// `UIImage(data:)` decodes the single-frame GIF fine; rotate it 90° clockwise once so everything
-    /// downstream is a plain wide, upright landscape image (AEMET ships it rotated onto its side).
-    private static func decodeRotated(_ data: Data) -> UIImage? {
+    /// `UIImage(data:)` decodes the single-frame GIF. A portrait one is OpenData's, shipped on its side.
+    private static func decode(_ data: Data) -> UIImage? {
         guard let raw = UIImage(data: data) else { return nil }
-        return rotatedClockwise(raw)
+        return raw.size.height > raw.size.width ? rotatedClockwise(raw) : raw
     }
 
     /// Redraw `image` rotated 90° clockwise into a new bitmap with width and height swapped. Rendered at
@@ -156,10 +161,8 @@ enum SurfaceAnalysisService {
     private static func issue(fromSlotFile url: URL) -> Date? {
         let name = url.deletingPathExtension().lastPathComponent
         guard name.hasPrefix(cachePrefix) else { return nil }
-        return slotFormatter.date(from: String(name.dropFirst(cachePrefix.count)))
-    }
-
-    private static func modificationDate(of url: URL) -> Date? {
-        (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        var slot = String(name.dropFirst(cachePrefix.count))
+        if slot.hasSuffix(forecastSuffix) { slot.removeLast(forecastSuffix.count) }
+        return slotFormatter.date(from: slot)
     }
 }

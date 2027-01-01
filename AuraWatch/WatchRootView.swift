@@ -17,6 +17,9 @@ struct WatchRootView: View {
     /// 48-asset grid the sky probes, falling back to the procedural `AuraSky` when the art isn't present.
     @AppStorage("heroFamily") private var heroFamily = HeroBackground.Family.landscape.rawValue
 
+    /// The place whose warning card the screen should scroll to, once.
+    @State private var pendingWarningINE: String?
+
     /// The user's forced location, or "" to follow the phone's active one. Persisted on the watch in the
     /// **App Group** (not the app's private defaults) so the complication resolves the same place — see
     /// `SharedCache.watchSelectedINE`.
@@ -78,7 +81,7 @@ struct WatchRootView: View {
     private var statusLine: String {
         if refresher.isRefreshing { return auraString("watch.updating") }
         if let error = refresher.errorMessage { return error }
-        return hasKey ? auraString("watch.keyPresent") : auraString("watch.keyMissing")
+        return hasKey ? auraString("watch.keyPresent") : ""
     }
 
     /// The places the switcher offers: the favourites the phone mirrored, or (before that first sync) the
@@ -114,83 +117,95 @@ struct WatchRootView: View {
                     // `ignoresSafeArea` on the reader (not the ScrollView) so `geo` measures the full reclaimed
                     // height — the hero then fills the whole wrist screen and the cards stay below the fold.
                     GeometryReader { geo in
-                        ScrollView {
-                            VStack(spacing: 8) {
-                                AuraForecastStack(snapshot: snapshot, size: .watch, now: now,
-                                                  heroFillHeight: geo.size.height + proxy.safeAreaInsets.top + 4)
-                                    // The Watch reuses the dense phone cards at their smallest size, so
-                                    // its type is capped: it still tracks the reader's Text Size, but only
-                                    // up to the point the cards stay legible on a 40-49mm screen.
-                                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                                // The location switcher lives at the foot of the scroll, below the last card
-                                // (UVI) — not pinned in the top safe area, where the taps were swallowed next
-                                // to the system clock. A frosted pill, shown only with more than one place.
-                                // Always shown now, not just with 2+ favourites: this switcher is also how the
-                                // wrist enters current-location mode, which is available with any number of
-                                // saved places. In current mode the label carries a location glyph.
-                                Button { showingPicker = true } label: {
-                                    Label(snapshot.localidad,
-                                          systemImage: currentMode ? "location.fill" : "mappin.and.ellipse")
-                                        .auraFont(14, relativeTo: .callout, weight: .semibold)
+                        ScrollViewReader { reader in
+                            ScrollView {
+                                VStack(spacing: 8) {
+                                    AuraForecastStack(snapshot: snapshot, size: .watch, now: now,
+                                                      heroFillHeight: geo.size.height + proxy.safeAreaInsets.top + 4)
+                                        // The Watch reuses the dense phone cards at their smallest size, so
+                                        // its type is capped: it still tracks the reader's Text Size, but only
+                                        // up to the point the cards stay legible on a 40-49mm screen.
+                                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                                    // The location switcher lives at the foot of the scroll, below the last card
+                                    // (UVI) — not pinned in the top safe area, where the taps were swallowed next
+                                    // to the system clock. A frosted pill, shown only with more than one place.
+                                    // Always shown now, not just with 2+ favourites: this switcher is also how the
+                                    // wrist enters current-location mode, which is available with any number of
+                                    // saved places. In current mode the label carries a location glyph.
+                                    Button { showingPicker = true } label: {
+                                        Label(snapshot.localidad,
+                                              systemImage: currentMode ? "location.fill" : "mappin.and.ellipse")
+                                            .auraFont(14, relativeTo: .callout, weight: .semibold)
+                                            .lineLimit(1)
+                                            .foregroundStyle(.white)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                            .background(.ultraThinMaterial, in: Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                    // The hero-art family switch (Paisaje / Ciudad), just below the location pill —
+                                    // the same choice the phone offers, here on the wrist so the watch background
+                                    // isn't stuck on the default. Writes the same `heroFamily` the sky reads above.
+                                    Button { showingScenePicker = true } label: {
+                                        Label(HeroBackground.Family(storage: heroFamily).displayName,
+                                              systemImage: "photo")
+                                            .auraFont(14, relativeTo: .callout, weight: .semibold)
+                                            .lineLimit(1)
+                                            .foregroundStyle(.white)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                            .background(.ultraThinMaterial, in: Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                    // A tap-driven fallback for the crown/swipe `.refreshable` gesture below,
+                                    // which on-device testing found unreliable at the top of this full-bleed,
+                                    // safe-area-ignoring scroll view. Same fetch, same status feedback, just
+                                    // triggered by a plain tap instead of a system pull gesture.
+                                    Button {
+                                        Task { await manualRefresh() }
+                                    } label: {
+                                        Label(auraString("watch.refreshNow"), systemImage: "arrow.clockwise")
+                                            .auraFont(14, relativeTo: .callout, weight: .semibold)
+                                            .lineLimit(1)
+                                            .foregroundStyle(.white)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                            .background(.ultraThinMaterial, in: Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(refresher.isRefreshing)
+                                    Text(statusLine)
+                                        .auraFont(10, relativeTo: .caption2, weight: .medium)
+                                        .foregroundStyle(refresher.errorMessage != nil ? .yellow : .white.opacity(0.55))
                                         .lineLimit(1)
-                                        .foregroundStyle(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 8)
-                                        .background(.ultraThinMaterial, in: Capsule())
+                                        .minimumScaleFactor(0.8)
+                                        .padding(.top, 1)
                                 }
-                                .buttonStyle(.plain)
-                                // The hero-art family switch (Paisaje / Ciudad), just below the location pill —
-                                // the same choice the phone offers, here on the wrist so the watch background
-                                // isn't stuck on the default. Writes the same `heroFamily` the sky reads above.
-                                Button { showingScenePicker = true } label: {
-                                    Label(HeroBackground.Family(storage: heroFamily).displayName,
-                                          systemImage: "photo")
-                                        .auraFont(14, relativeTo: .callout, weight: .semibold)
-                                        .lineLimit(1)
-                                        .foregroundStyle(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 8)
-                                        .background(.ultraThinMaterial, in: Capsule())
-                                }
-                                .buttonStyle(.plain)
-                                // A tap-driven fallback for the crown/swipe `.refreshable` gesture below,
-                                // which on-device testing found unreliable at the top of this full-bleed,
-                                // safe-area-ignoring scroll view. Same fetch, same status feedback, just
-                                // triggered by a plain tap instead of a system pull gesture.
-                                Button {
-                                    Task { await manualRefresh() }
-                                } label: {
-                                    Label(auraString("watch.refreshNow"), systemImage: "arrow.clockwise")
-                                        .auraFont(14, relativeTo: .callout, weight: .semibold)
-                                        .lineLimit(1)
-                                        .foregroundStyle(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 8)
-                                        .background(.ultraThinMaterial, in: Capsule())
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(refresher.isRefreshing)
-                                Text(statusLine)
-                                    .auraFont(10, relativeTo: .caption2, weight: .medium)
-                                    .foregroundStyle(refresher.errorMessage != nil ? .yellow : .white.opacity(0.55))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                                    .padding(.top, 1)
+                                .padding(.horizontal, 4)
+                                // Sit the editorial text a set fraction of the top safe-area inset below the
+                                // edge. The inset is the band the system reserves for the clock and rounded
+                                // corners and it scales per case (40/41 vs 45/49 vs Ultra); the full inset drops
+                                // the text too far under the clock, so 0.7 of it clears the digits with a tight
+                                // gap and holds that same proportion on every watch — no hand-tuned constant.
+                                .padding(.top, proxy.safeAreaInsets.top * 0.7)
+                                .padding(.bottom, 6)
                             }
-                            .padding(.horizontal, 4)
-                            // Sit the editorial text a set fraction of the top safe-area inset below the
-                            // edge. The inset is the band the system reserves for the clock and rounded
-                            // corners and it scales per case (40/41 vs 45/49 vs Ultra); the full inset drops
-                            // the text too far under the clock, so 0.7 of it clears the digits with a tight
-                            // gap and holds that same proportion on every watch — no hand-tuned constant.
-                            .padding(.top, proxy.safeAreaInsets.top * 0.7)
-                            .padding(.bottom, 6)
-                        }
-                        // Digital Crown pull to fetch fresh data standalone: in current-location mode this
-                        // re-runs the GPS fix and fetches wherever the wrist now is, straight from AEMET over
-                        // the Watch's own network, with the phone left at home.
-                        .refreshable {
-                            await manualRefresh()
+                            // Digital Crown pull to fetch fresh data standalone: in current-location mode this
+                            // re-runs the GPS fix and fetches wherever the wrist now is, straight from AEMET over
+                            // the Watch's own network, with the phone left at home.
+                            .refreshable {
+                                await manualRefresh()
+                            }
+                            .environment(\.auraShowWarning) { pendingWarningINE = snapshot.ine }
+                            // A tapped warning sign, here or on a complication: go to the warning card.
+                            .task(id: pendingWarningINE) {
+                                guard pendingWarningINE == snapshot.ine else { return }
+                                try? await Task.sleep(for: .milliseconds(250))   // let the stack lay out
+                                withAnimation {
+                                    reader.scrollTo(AuraForecastStack.warningAnchor, anchor: UnitPoint(x: 0.5, y: 0.3))
+                                }
+                                pendingWarningINE = nil
+                            }
                         }
                     }
                     .ignoresSafeArea(.container, edges: .top)
@@ -201,6 +216,9 @@ struct WatchRootView: View {
             }
         }
         .fontDesign(.rounded)   // one typeface across phone and watch (see RootView)
+        .onOpenURL { url in
+            if let link = AuraDeepLink.parse(url), link.showsWarning { pendingWarningINE = link.ine }
+        }
         .onAppear {
             snapshot = resolvedSnapshot()
             hasKey = AuraKeychain.apiKey()?.isEmpty == false
@@ -209,7 +227,7 @@ struct WatchRootView: View {
             WatchSync.shared.requestAPIKeyIfMissing()
             // Own-location mode shows a place only this Watch fetches, so nothing else ever refreshes it:
             // a copy left over from hours ago would sit there blank. Catch it up on open.
-            if currentMode, hasKey, AuraRefreshCore.isStale(snapshot) {
+            if currentMode, AuraRefreshCore.isStale(snapshot) {
                 Task { await manualRefresh() }
             }
         }
@@ -226,9 +244,7 @@ struct WatchRootView: View {
             // The phone just delivered (or cleared) the key: update the on-screen key-present indicator
             // either way, since a clear is exactly the case that indicator exists to catch.
             hasKey = AuraKeychain.apiKey()?.isEmpty == false
-            // If we now have one, pull data straight away so a freshly set-up Watch fills itself without
-            // another tap.
-            guard hasKey else { return }
+            // Pull straight away so the keyed extras fill in, or drop out, without another tap.
             Task { await manualRefresh() }
         }
         .sheet(isPresented: $showingPicker) {

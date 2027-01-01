@@ -13,7 +13,7 @@ struct AuraEntry: TimelineEntry {
     /// The deep link the widget carries so a tap opens the app to the location it shows, not the app's
     /// own active one (see `AuraApp.onOpenURL`). Nil before anything is cached, so the tap just launches
     /// the app rather than routing to nowhere.
-    var deepLink: URL? { snapshot.flatMap { URL(string: "aura://location/\($0.ine)") } }
+    var deepLink: URL? { snapshot.flatMap { AuraDeepLink.url(ine: $0.ine) } }
 }
 
 /// The configured location's cached snapshot, falling back to the first cached location so a freshly
@@ -130,7 +130,7 @@ struct AuraTodayWidget: Widget {
                                provider: AuraProvider()) { entry in
             AuraTodayEntryView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
-                .widgetURL(entry.deepLink)
+                .auraWidgetURL(entry, warningFamilies: [.accessoryRectangular])
         }
         .configurationDisplayName(auraString("widget.today.name"))
         .description(auraString("widget.today.desc"))
@@ -198,5 +198,25 @@ struct AuraTodayEntryView: View {
         } else {
             AuraAccessoryEmpty()
         }
+    }
+}
+
+/// The widget's tap target. Where a widget draws the warning sign but has a single tap target, an active
+/// warning makes the whole widget lead to it.
+private struct AuraWidgetURL: ViewModifier {
+    @Environment(\.widgetFamily) private var family
+    let entry: AuraEntry
+    let warningFamilies: Set<WidgetFamily>
+
+    func body(content: Content) -> some View {
+        let warning = warningFamilies.contains(family)
+            ? AuraDeepLink.warningURL(for: entry.snapshot, at: entry.date) : nil
+        content.widgetURL(warning ?? entry.deepLink)
+    }
+}
+
+extension View {
+    func auraWidgetURL(_ entry: AuraEntry, warningFamilies: Set<WidgetFamily>) -> some View {
+        modifier(AuraWidgetURL(entry: entry, warningFamilies: warningFamilies))
     }
 }

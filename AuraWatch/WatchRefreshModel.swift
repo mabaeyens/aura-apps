@@ -34,12 +34,8 @@ final class WatchRefreshModel: ObservableObject {
     /// its pruning keeps every place; `onlyINE` scopes the actual fetch to the one location, so a pull
     /// costs at most one place's fetch (plus the shared national feeds).
     func refresh(currentMode: Bool, shownINE: String?) async {
-        // No key on the Watch yet: ask the phone for it and leave the add-key state in place. Nothing to
-        // fetch with, so bail rather than hit AEMET with an empty key.
-        guard AuraKeychain.apiKey()?.isEmpty == false else {
-            WatchSync.shared.requestAPIKeyIfMissing()
-            return
-        }
+        // The forecast needs no key. Still ask the phone for one, which the keyed extras and fallback use.
+        WatchSync.shared.requestAPIKeyIfMissing()
 
         isRefreshing = true
         errorMessage = nil

@@ -52,6 +52,15 @@ final class LocationStore: ObservableObject {
         selectedINE = ine
     }
 
+    /// The place whose warning card the Today screen should scroll to, once.
+    @Published var pendingWarningINE: String?
+
+    /// A widget deep link: switch to its place and, if it was a warning sign, ask for the warning.
+    func open(ine: String, showingWarning: Bool) {
+        select(ine: ine)
+        if showingWarning, selectedINE == ine { pendingWarningINE = ine }
+    }
+
     func add(_ location: Location) {
         guard !favorites.contains(where: { $0.ine == location.ine }) else {
             selectedINE = location.ine

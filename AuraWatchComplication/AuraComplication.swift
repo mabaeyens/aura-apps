@@ -393,6 +393,7 @@ struct AuraNowComplication: Widget {
                 }
             }
             .containerBackground(.fill.tertiary, for: .widget)
+            .widgetURL(AuraDeepLink.warningURL(for: entry.snapshot, at: entry.date))
         }
         .configurationDisplayName(auraString("watch.complication.now.name"))
         .description(auraString("watch.complication.now.desc"))

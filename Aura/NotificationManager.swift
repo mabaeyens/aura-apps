@@ -108,7 +108,8 @@ enum NotificationManager {
     /// compare against, so a location's first-ever forecast never fires one.
     private static func evaluateForecast(old: String?, new: String?, phenomenon: String?,
                                          localidad: String, ine: String) {
-        guard let new, !new.isEmpty, let old, !old.isEmpty, old != new else { return }
+        guard let new, !new.isEmpty, let old, !old.isEmpty,
+              BulletinText.flattened(old) != BulletinText.flattened(new) else { return }
 
         let body = phenomenon.map { auraString("notif.forecast.bodyWithPhenomenon", $0) }
             ?? auraString("notif.forecast.body")

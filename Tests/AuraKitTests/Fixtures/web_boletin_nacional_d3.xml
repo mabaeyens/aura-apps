@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='ISO-8859-15'?>
+<root id="esp1">
+  <elaborado>2027-01-01T14:16:04</elaborado>
+  <validez_ini>2027-01-04T00:00:00</validez_ini>
+  <validez_fin>2027-01-05T00:00:00</validez_fin>
+  <actualizacion/>
+  <prediccion>
+    <txt_prediccion>
+      <p>Este día se espera que continúe una situación inestable y continúen afectando los frentes atlánticos a la Península y Baleares. Así, se esperan lluvias débiles y moderadas en prácticamente todo el territorio, menos probables en los litorales mediterráneos y el sudoeste y que tenderán a remitir, salvo en el Cantábrico y Galicia, donde serán más persistentes. Además, serán más abundantes en el Cantábrico. Se esperan nevadas débiles en montañas del nordeste, con la cota de nieve en ascenso desde los 800-1000 m en las montañas de la mitad norte hasta quedar por encima de los 1500-1800 m, salvo en Pirineos, donde permanecerá en torno a los 800 m durante todo el día, incluso de forma puntual más baja. En Canarias, se prevén cielos nubosos y precipitaciones débiles en las islas más montañosas.</p>
+      <p>Son probables las brumas y las nieblas en las montañas por la abundante nubosidad baja.</p>
+      <p>Las temperaturas ascenderán de forma prácticamente generalizada, salvo en el nordeste y Baleares, donde no se esperan cambios o incluso descensos de las mínimas. Se esperan heladas débiles en cumbres de las sierras, moderadas en los Pirineos.</p>
+      <p>Predominará el viento moderado del noroeste en la Península y Baleares, más intenso en el tercio este con poniente en Alborán y mistral y tramontana fuertes en el mar balear. Son probables las rachas muy fuertes de viento en el sureste peninsular, Melilla, sierras del interior peninsular, sierras prelitorales de Castellón y Tarragona, los Pirineos y Baleares. En el Cantábrico soplará un viento de dirección variable, tendiendo a este al final. En Canarias, soplará el alisio moderado, sin descartar rachas muy fuertes en zonas expuestas.</p>
+    </txt_prediccion>
+  </prediccion>
+</root>

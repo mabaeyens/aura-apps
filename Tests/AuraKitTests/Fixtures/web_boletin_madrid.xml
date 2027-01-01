@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='ISO-8859-15'?>
+<root id="mad">
+  <elaborado>2026-12-31T14:35:51</elaborado>
+  <validez_ini>2027-01-01T00:00:00</validez_ini>
+  <validez_fin>2027-01-02T00:00:00</validez_fin>
+  <actualizacion/>
+  <prediccion>
+    <fenom_sign>
+      <p>Heladas débiles generalizadas, menos probables en la capital.</p>
+      <p>
+        <br/>
+      </p>
+    </fenom_sign>
+    <txt_prediccion>
+      <p>En la Sierra, cielos nubosos y cubiertos con brumas y nieblas matinales y vespertinas asociadas. En el resto, intervalos de nubes altas aumentando a nuboso y cubierto, con brumas y nieblas dispersas al final del día. No se descarta alguna precipitación débil y dispersa en cumbres de la Sierra, en forma de nieve a partir de los 1700 metros. Temperaturas mínimas con cambios ligeros predominando los aumentos en zonas bajas de la Sierra y los descensos en el resto. Temperaturas máximas con pocos cambios. Heladas débiles generalizadas, menos probables en la capital y que pueden ser localmente moderadas en cumbres de la Sierra. Vientos flojos y moderados de oeste y suroeste.</p>
+    </txt_prediccion>
+  </prediccion>
+</root>

@@ -87,7 +87,7 @@ private struct HomeConditionBlock: View {
                     .skyText()
                     if let alert {
                         Spacer(minLength: 4)
-                        AvisoPill(level: alert.level)
+                        WarningLink(ine: snapshot.ine) { AvisoPill(level: alert.level) }
                     }
                 }
             }
@@ -121,8 +121,23 @@ private struct HomeLocationRow: View {
                 .skyText()
             Spacer(minLength: 4)
             if let alert = snapshot.activeAlert(at: now) {
-                AvisoPill(level: alert.level, iconOnly: compact)
+                WarningLink(ine: snapshot.ine) { AvisoPill(level: alert.level, iconOnly: compact) }
             }
+        }
+    }
+}
+
+/// Makes the warning sign lead to the warning. WidgetKit honours this in medium and larger widgets; smaller
+/// ones have a single tap target, set by the widget itself.
+private struct WarningLink<Content: View>: View {
+    let ine: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if let url = AuraDeepLink.url(ine: ine, showingWarning: true) {
+            Link(destination: url) { content }
+        } else {
+            content
         }
     }
 }
@@ -514,11 +529,13 @@ public struct AuraHomeLarge: View {
         // condition line, with a little padding off the edge.
         .overlay(alignment: .topTrailing) {
             if let alert = snapshot.activeAlert(at: now) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.title3).fontWeight(.bold)
-                    .foregroundStyle(Palette.alert(alert.level))
-                    .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
-                    .padding(.top, 2).padding(.trailing, 2)
+                WarningLink(ine: snapshot.ine) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.title3).fontWeight(.bold)
+                        .foregroundStyle(Palette.alert(alert.level))
+                        .shadow(color: .black.opacity(0.35), radius: 1.5, y: 0.5)
+                        .padding(.top, 2).padding(.trailing, 2)
+                }
             }
         }
     }

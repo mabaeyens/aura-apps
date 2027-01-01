@@ -1,0 +1,566 @@
+<?xml version='1.0' encoding='ISO-8859-15'?>
+<root xmlns:xsd="https://www.w3.org/2001/XMLSchema" xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance" id="28079" version="1.0" xsi:noNamespaceSchemaLocation="https://www.aemet.es/xsd/localidades_h.xsd">
+  <origen>
+    <productor>Agencia Estatal de Meteorología - AEMET. Gobierno de España</productor>
+    <web>https://www.aemet.es</web>
+    <enlace>https://www.aemet.es/es/eltiempo/prediccion/municipios/horas/madrid-id28079</enlace>
+    <language>es</language>
+    <copyright>© AEMET. Autorizado el uso de la información y su reproducción citando a AEMET como autora de la misma.</copyright>
+    <nota_legal>https://www.aemet.es/es/nota_legal</nota_legal>
+  </origen>
+  <elaborado>2027-01-01T14:23:09</elaborado>
+  <nombre>Madrid</nombre>
+  <provincia>Madrid</provincia>
+  <prediccion>
+    <dia fecha="2027-01-01" orto="08:37" ocaso="17:59">
+      <estado_cielo periodo="07" descripcion="Poco nuboso">12n</estado_cielo>
+      <estado_cielo periodo="08" descripcion="Poco nuboso">12n</estado_cielo>
+      <estado_cielo periodo="09" descripcion="Poco nuboso">12</estado_cielo>
+      <estado_cielo periodo="10" descripcion="Poco nuboso">12</estado_cielo>
+      <estado_cielo periodo="11" descripcion="Poco nuboso">12</estado_cielo>
+      <estado_cielo periodo="12" descripcion="Nubes altas">17</estado_cielo>
+      <estado_cielo periodo="13" descripcion="Nubes altas">17</estado_cielo>
+      <estado_cielo periodo="14" descripcion="Nubes altas">17</estado_cielo>
+      <estado_cielo periodo="15" descripcion="Poco nuboso">12</estado_cielo>
+      <estado_cielo periodo="16" descripcion="Poco nuboso">12</estado_cielo>
+      <estado_cielo periodo="17" descripcion="Despejado">11</estado_cielo>
+      <estado_cielo periodo="18" descripcion="Poco nuboso">12n</estado_cielo>
+      <estado_cielo periodo="19" descripcion="Nubes altas">17n</estado_cielo>
+      <estado_cielo periodo="20" descripcion="Nubes altas">17n</estado_cielo>
+      <estado_cielo periodo="21" descripcion="Nubes altas">17n</estado_cielo>
+      <estado_cielo periodo="22" descripcion="Nubes altas">17n</estado_cielo>
+      <estado_cielo periodo="23" descripcion="Cubierto">16n</estado_cielo>
+      <precipitacion periodo="07">0</precipitacion>
+      <precipitacion periodo="08">0</precipitacion>
+      <precipitacion periodo="09">0</precipitacion>
+      <precipitacion periodo="10">0</precipitacion>
+      <precipitacion periodo="11">0</precipitacion>
+      <precipitacion periodo="12">0</precipitacion>
+      <precipitacion periodo="13">0</precipitacion>
+      <precipitacion periodo="14">0</precipitacion>
+      <precipitacion periodo="15">0</precipitacion>
+      <precipitacion periodo="16">0</precipitacion>
+      <precipitacion periodo="17">0</precipitacion>
+      <precipitacion periodo="18">0</precipitacion>
+      <precipitacion periodo="19">0</precipitacion>
+      <precipitacion periodo="20">0</precipitacion>
+      <precipitacion periodo="21">0</precipitacion>
+      <precipitacion periodo="22">0</precipitacion>
+      <precipitacion periodo="23">0</precipitacion>
+      <prob_precipitacion periodo="0713">0</prob_precipitacion>
+      <prob_precipitacion periodo="1319">0</prob_precipitacion>
+      <prob_precipitacion periodo="1901">0</prob_precipitacion>
+      <prob_tormenta periodo="0713">0</prob_tormenta>
+      <prob_tormenta periodo="1319">0</prob_tormenta>
+      <prob_tormenta periodo="1901">0</prob_tormenta>
+      <nieve periodo="07">0</nieve>
+      <nieve periodo="08">0</nieve>
+      <nieve periodo="09">0</nieve>
+      <nieve periodo="10">0</nieve>
+      <nieve periodo="11">0</nieve>
+      <nieve periodo="12">0</nieve>
+      <nieve periodo="13">0</nieve>
+      <nieve periodo="14">0</nieve>
+      <nieve periodo="15">0</nieve>
+      <nieve periodo="16">0</nieve>
+      <nieve periodo="17">0</nieve>
+      <nieve periodo="18">0</nieve>
+      <nieve periodo="19">0</nieve>
+      <nieve periodo="20">0</nieve>
+      <nieve periodo="21">0</nieve>
+      <nieve periodo="22">0</nieve>
+      <nieve periodo="23">0</nieve>
+      <prob_nieve periodo="0713">0</prob_nieve>
+      <prob_nieve periodo="1319">0</prob_nieve>
+      <prob_nieve periodo="1901">0</prob_nieve>
+      <temperatura periodo="08">4</temperatura>
+      <temperatura periodo="09">4</temperatura>
+      <temperatura periodo="10">5</temperatura>
+      <temperatura periodo="11">6</temperatura>
+      <temperatura periodo="12">7</temperatura>
+      <temperatura periodo="13">8</temperatura>
+      <temperatura periodo="14">9</temperatura>
+      <temperatura periodo="15">9</temperatura>
+      <temperatura periodo="16">10</temperatura>
+      <temperatura periodo="17">9</temperatura>
+      <temperatura periodo="18">8</temperatura>
+      <temperatura periodo="19">7</temperatura>
+      <temperatura periodo="20">7</temperatura>
+      <temperatura periodo="21">7</temperatura>
+      <temperatura periodo="22">7</temperatura>
+      <temperatura periodo="23">7</temperatura>
+      <sens_termica periodo="08">0</sens_termica>
+      <sens_termica periodo="09">1</sens_termica>
+      <sens_termica periodo="10">2</sens_termica>
+      <sens_termica periodo="11">3</sens_termica>
+      <sens_termica periodo="12">4</sens_termica>
+      <sens_termica periodo="13">5</sens_termica>
+      <sens_termica periodo="14">6</sens_termica>
+      <sens_termica periodo="15">6</sens_termica>
+      <sens_termica periodo="16">10</sens_termica>
+      <sens_termica periodo="17">6</sens_termica>
+      <sens_termica periodo="18">5</sens_termica>
+      <sens_termica periodo="19">4</sens_termica>
+      <sens_termica periodo="20">4</sens_termica>
+      <sens_termica periodo="21">4</sens_termica>
+      <sens_termica periodo="22">4</sens_termica>
+      <sens_termica periodo="23">3</sens_termica>
+      <humedad_relativa periodo="08">74</humedad_relativa>
+      <humedad_relativa periodo="09">71</humedad_relativa>
+      <humedad_relativa periodo="10">70</humedad_relativa>
+      <humedad_relativa periodo="11">65</humedad_relativa>
+      <humedad_relativa periodo="12">62</humedad_relativa>
+      <humedad_relativa periodo="13">60</humedad_relativa>
+      <humedad_relativa periodo="14">59</humedad_relativa>
+      <humedad_relativa periodo="15">52</humedad_relativa>
+      <humedad_relativa periodo="16">51</humedad_relativa>
+      <humedad_relativa periodo="17">62</humedad_relativa>
+      <humedad_relativa periodo="18">74</humedad_relativa>
+      <humedad_relativa periodo="19">82</humedad_relativa>
+      <humedad_relativa periodo="20">82</humedad_relativa>
+      <humedad_relativa periodo="21">84</humedad_relativa>
+      <humedad_relativa periodo="22">86</humedad_relativa>
+      <humedad_relativa periodo="23">88</humedad_relativa>
+      <viento periodo="08">
+        <direccion>O</direccion>
+        <velocidad>17</velocidad>
+      </viento>
+      <racha_max periodo="08">27</racha_max>
+      <viento periodo="09">
+        <direccion>O</direccion>
+        <velocidad>15</velocidad>
+      </viento>
+      <racha_max periodo="09">27</racha_max>
+      <viento periodo="10">
+        <direccion>O</direccion>
+        <velocidad>15</velocidad>
+      </viento>
+      <racha_max periodo="10">31</racha_max>
+      <viento periodo="11">
+        <direccion>O</direccion>
+        <velocidad>18</velocidad>
+      </viento>
+      <racha_max periodo="11">32</racha_max>
+      <viento periodo="12">
+        <direccion>O</direccion>
+        <velocidad>18</velocidad>
+      </viento>
+      <racha_max periodo="12">31</racha_max>
+      <viento periodo="13">
+        <direccion>O</direccion>
+        <velocidad>17</velocidad>
+      </viento>
+      <racha_max periodo="13">31</racha_max>
+      <viento periodo="14">
+        <direccion>O</direccion>
+        <velocidad>17</velocidad>
+      </viento>
+      <racha_max periodo="14">32</racha_max>
+      <viento periodo="15">
+        <direccion>SO</direccion>
+        <velocidad>18</velocidad>
+      </viento>
+      <racha_max periodo="15">31</racha_max>
+      <viento periodo="16">
+        <direccion>SO</direccion>
+        <velocidad>18</velocidad>
+      </viento>
+      <racha_max periodo="16">31</racha_max>
+      <viento periodo="17">
+        <direccion>SO</direccion>
+        <velocidad>18</velocidad>
+      </viento>
+      <racha_max periodo="17">32</racha_max>
+      <viento periodo="18">
+        <direccion>SO</direccion>
+        <velocidad>18</velocidad>
+      </viento>
+      <racha_max periodo="18">28</racha_max>
+      <viento periodo="19">
+        <direccion>SO</direccion>
+        <velocidad>16</velocidad>
+      </viento>
+      <racha_max periodo="19">26</racha_max>
+      <viento periodo="20">
+        <direccion>SO</direccion>
+        <velocidad>16</velocidad>
+      </viento>
+      <racha_max periodo="20">27</racha_max>
+      <viento periodo="21">
+        <direccion>SO</direccion>
+        <velocidad>17</velocidad>
+      </viento>
+      <racha_max periodo="21">30</racha_max>
+      <viento periodo="22">
+        <direccion>SO</direccion>
+        <velocidad>19</velocidad>
+      </viento>
+      <racha_max periodo="22">34</racha_max>
+      <viento periodo="23">
+        <direccion>SO</direccion>
+        <velocidad>21</velocidad>
+      </viento>
+      <racha_max periodo="23">38</racha_max>
+    </dia>
+    <dia fecha="2027-01-02" orto="08:37" ocaso="17:59">
+      <estado_cielo periodo="00" descripcion="Cubierto">16n</estado_cielo>
+      <estado_cielo periodo="01" descripcion="Bruma">82n</estado_cielo>
+      <estado_cielo periodo="02" descripcion="Niebla ">81n</estado_cielo>
+      <estado_cielo periodo="03" descripcion="Bruma">82n</estado_cielo>
+      <estado_cielo periodo="04" descripcion="Cubierto">16n</estado_cielo>
+      <estado_cielo periodo="05" descripcion="Bruma">82n</estado_cielo>
+      <estado_cielo periodo="06" descripcion="Bruma">82n</estado_cielo>
+      <estado_cielo periodo="07" descripcion="Cubierto">16n</estado_cielo>
+      <estado_cielo periodo="08" descripcion="Cubierto">16n</estado_cielo>
+      <estado_cielo periodo="09" descripcion="Cubierto">16</estado_cielo>
+      <estado_cielo periodo="10" descripcion="Cubierto">16</estado_cielo>
+      <estado_cielo periodo="11" descripcion="Cubierto con lluvia escasa">46</estado_cielo>
+      <estado_cielo periodo="12" descripcion="Cubierto">16</estado_cielo>
+      <estado_cielo periodo="13" descripcion="Cubierto con lluvia escasa">46</estado_cielo>
+      <estado_cielo periodo="14" descripcion="Cubierto">16</estado_cielo>
+      <estado_cielo periodo="15" descripcion="Cubierto con lluvia escasa">46</estado_cielo>
+      <estado_cielo periodo="16" descripcion="Cubierto">16</estado_cielo>
+      <estado_cielo periodo="17" descripcion="Cubierto">16</estado_cielo>
+      <estado_cielo periodo="18" descripcion="Cubierto">16n</estado_cielo>
+      <estado_cielo periodo="19" descripcion="Cubierto con lluvia escasa">46n</estado_cielo>
+      <estado_cielo periodo="20" descripcion="Cubierto con lluvia escasa">46n</estado_cielo>
+      <estado_cielo periodo="21" descripcion="Cubierto con lluvia escasa">46n</estado_cielo>
+      <estado_cielo periodo="22" descripcion="Cubierto">16n</estado_cielo>
+      <estado_cielo periodo="23" descripcion="Muy nuboso">15n</estado_cielo>
+      <precipitacion periodo="00">0</precipitacion>
+      <precipitacion periodo="01">0</precipitacion>
+      <precipitacion periodo="02">0</precipitacion>
+      <precipitacion periodo="03">0</precipitacion>
+      <precipitacion periodo="04">0</precipitacion>
+      <precipitacion periodo="05">0</precipitacion>
+      <precipitacion periodo="06">0</precipitacion>
+      <precipitacion periodo="07">0</precipitacion>
+      <precipitacion periodo="08">0</precipitacion>
+      <precipitacion periodo="09">0</precipitacion>
+      <precipitacion periodo="10">0</precipitacion>
+      <precipitacion periodo="11">0.1</precipitacion>
+      <precipitacion periodo="12">0</precipitacion>
+      <precipitacion periodo="13">0.1</precipitacion>
+      <precipitacion periodo="14">0</precipitacion>
+      <precipitacion periodo="15">0.1</precipitacion>
+      <precipitacion periodo="16">0</precipitacion>
+      <precipitacion periodo="17">0</precipitacion>
+      <precipitacion periodo="18">0</precipitacion>
+      <precipitacion periodo="19">0.2</precipitacion>
+      <precipitacion periodo="20">1</precipitacion>
+      <precipitacion periodo="21">0.4</precipitacion>
+      <precipitacion periodo="22">0</precipitacion>
+      <precipitacion periodo="23">0</precipitacion>
+      <prob_precipitacion periodo="0107">20</prob_precipitacion>
+      <prob_precipitacion periodo="0713">50</prob_precipitacion>
+      <prob_precipitacion periodo="1319">95</prob_precipitacion>
+      <prob_precipitacion periodo="1901">100</prob_precipitacion>
+      <prob_tormenta periodo="0107">0</prob_tormenta>
+      <prob_tormenta periodo="0713">25</prob_tormenta>
+      <prob_tormenta periodo="1319">50</prob_tormenta>
+      <prob_tormenta periodo="1901">45</prob_tormenta>
+      <nieve periodo="00">0</nieve>
+      <nieve periodo="01">0</nieve>
+      <nieve periodo="02">0</nieve>
+      <nieve periodo="03">0</nieve>
+      <nieve periodo="04">0</nieve>
+      <nieve periodo="05">0</nieve>
+      <nieve periodo="06">0</nieve>
+      <nieve periodo="07">0</nieve>
+      <nieve periodo="08">0</nieve>
+      <nieve periodo="09">0</nieve>
+      <nieve periodo="10">0</nieve>
+      <nieve periodo="11">0</nieve>
+      <nieve periodo="12">0</nieve>
+      <nieve periodo="13">0</nieve>
+      <nieve periodo="14">0</nieve>
+      <nieve periodo="15">0</nieve>
+      <nieve periodo="16">0</nieve>
+      <nieve periodo="17">0</nieve>
+      <nieve periodo="18">0</nieve>
+      <nieve periodo="19">0</nieve>
+      <nieve periodo="20">0</nieve>
+      <nieve periodo="21">0</nieve>
+      <nieve periodo="22">0</nieve>
+      <nieve periodo="23">0</nieve>
+      <prob_nieve periodo="0107">0</prob_nieve>
+      <prob_nieve periodo="0713">0</prob_nieve>
+      <prob_nieve periodo="1319">0</prob_nieve>
+      <prob_nieve periodo="1901">0</prob_nieve>
+      <temperatura periodo="00">7</temperatura>
+      <temperatura periodo="01">7</temperatura>
+      <temperatura periodo="02">7</temperatura>
+      <temperatura periodo="03">7</temperatura>
+      <temperatura periodo="04">8</temperatura>
+      <temperatura periodo="05">8</temperatura>
+      <temperatura periodo="06">8</temperatura>
+      <temperatura periodo="07">8</temperatura>
+      <temperatura periodo="08">8</temperatura>
+      <temperatura periodo="09">9</temperatura>
+      <temperatura periodo="10">9</temperatura>
+      <temperatura periodo="11">9</temperatura>
+      <temperatura periodo="12">9</temperatura>
+      <temperatura periodo="13">10</temperatura>
+      <temperatura periodo="14">10</temperatura>
+      <temperatura periodo="15">11</temperatura>
+      <temperatura periodo="16">12</temperatura>
+      <temperatura periodo="17">12</temperatura>
+      <temperatura periodo="18">11</temperatura>
+      <temperatura periodo="19">11</temperatura>
+      <temperatura periodo="20">11</temperatura>
+      <temperatura periodo="21">11</temperatura>
+      <temperatura periodo="22">11</temperatura>
+      <temperatura periodo="23">11</temperatura>
+      <sens_termica periodo="00">3</sens_termica>
+      <sens_termica periodo="01">3</sens_termica>
+      <sens_termica periodo="02">3</sens_termica>
+      <sens_termica periodo="03">3</sens_termica>
+      <sens_termica periodo="04">4</sens_termica>
+      <sens_termica periodo="05">4</sens_termica>
+      <sens_termica periodo="06">4</sens_termica>
+      <sens_termica periodo="07">4</sens_termica>
+      <sens_termica periodo="08">4</sens_termica>
+      <sens_termica periodo="09">5</sens_termica>
+      <sens_termica periodo="10">5</sens_termica>
+      <sens_termica periodo="11">5</sens_termica>
+      <sens_termica periodo="12">6</sens_termica>
+      <sens_termica periodo="13">10</sens_termica>
+      <sens_termica periodo="14">10</sens_termica>
+      <sens_termica periodo="15">11</sens_termica>
+      <sens_termica periodo="16">12</sens_termica>
+      <sens_termica periodo="17">12</sens_termica>
+      <sens_termica periodo="18">11</sens_termica>
+      <sens_termica periodo="19">11</sens_termica>
+      <sens_termica periodo="20">11</sens_termica>
+      <sens_termica periodo="21">11</sens_termica>
+      <sens_termica periodo="22">11</sens_termica>
+      <sens_termica periodo="23">11</sens_termica>
+      <humedad_relativa periodo="00">91</humedad_relativa>
+      <humedad_relativa periodo="01">93</humedad_relativa>
+      <humedad_relativa periodo="02">95</humedad_relativa>
+      <humedad_relativa periodo="03">97</humedad_relativa>
+      <humedad_relativa periodo="04">98</humedad_relativa>
+      <humedad_relativa periodo="05">98</humedad_relativa>
+      <humedad_relativa periodo="06">98</humedad_relativa>
+      <humedad_relativa periodo="07">98</humedad_relativa>
+      <humedad_relativa periodo="08">98</humedad_relativa>
+      <humedad_relativa periodo="09">96</humedad_relativa>
+      <humedad_relativa periodo="10">94</humedad_relativa>
+      <humedad_relativa periodo="11">91</humedad_relativa>
+      <humedad_relativa periodo="12">90</humedad_relativa>
+      <humedad_relativa periodo="13">88</humedad_relativa>
+      <humedad_relativa periodo="14">85</humedad_relativa>
+      <humedad_relativa periodo="15">82</humedad_relativa>
+      <humedad_relativa periodo="16">79</humedad_relativa>
+      <humedad_relativa periodo="17">81</humedad_relativa>
+      <humedad_relativa periodo="18">85</humedad_relativa>
+      <humedad_relativa periodo="19">87</humedad_relativa>
+      <humedad_relativa periodo="20">88</humedad_relativa>
+      <humedad_relativa periodo="21">90</humedad_relativa>
+      <humedad_relativa periodo="22">89</humedad_relativa>
+      <humedad_relativa periodo="23">91</humedad_relativa>
+      <viento periodo="00">
+        <direccion>SO</direccion>
+        <velocidad>24</velocidad>
+      </viento>
+      <racha_max periodo="00">40</racha_max>
+      <viento periodo="01">
+        <direccion>SO</direccion>
+        <velocidad>25</velocidad>
+      </viento>
+      <racha_max periodo="01">43</racha_max>
+      <viento periodo="02">
+        <direccion>SO</direccion>
+        <velocidad>27</velocidad>
+      </viento>
+      <racha_max periodo="02">43</racha_max>
+      <viento periodo="03">
+        <direccion>SO</direccion>
+        <velocidad>24</velocidad>
+      </viento>
+      <racha_max periodo="03">40</racha_max>
+      <viento periodo="04">
+        <direccion>SO</direccion>
+        <velocidad>25</velocidad>
+      </viento>
+      <racha_max periodo="04">40</racha_max>
+      <viento periodo="05">
+        <direccion>SO</direccion>
+        <velocidad>25</velocidad>
+      </viento>
+      <racha_max periodo="05">41</racha_max>
+      <viento periodo="06">
+        <direccion>SO</direccion>
+        <velocidad>26</velocidad>
+      </viento>
+      <racha_max periodo="06">48</racha_max>
+      <viento periodo="07">
+        <direccion>O</direccion>
+        <velocidad>30</velocidad>
+      </viento>
+      <racha_max periodo="07">48</racha_max>
+      <viento periodo="08">
+        <direccion>O</direccion>
+        <velocidad>30</velocidad>
+      </viento>
+      <racha_max periodo="08">49</racha_max>
+      <viento periodo="09">
+        <direccion>O</direccion>
+        <velocidad>29</velocidad>
+      </viento>
+      <racha_max periodo="09">45</racha_max>
+      <viento periodo="10">
+        <direccion>SO</direccion>
+        <velocidad>28</velocidad>
+      </viento>
+      <racha_max periodo="10">45</racha_max>
+      <viento periodo="11">
+        <direccion>SO</direccion>
+        <velocidad>28</velocidad>
+      </viento>
+      <racha_max periodo="11">45</racha_max>
+      <viento periodo="12">
+        <direccion>SO</direccion>
+        <velocidad>27</velocidad>
+      </viento>
+      <racha_max periodo="12">46</racha_max>
+      <viento periodo="13">
+        <direccion>SO</direccion>
+        <velocidad>29</velocidad>
+      </viento>
+      <racha_max periodo="13">47</racha_max>
+      <viento periodo="14">
+        <direccion>SO</direccion>
+        <velocidad>29</velocidad>
+      </viento>
+      <racha_max periodo="14">51</racha_max>
+      <viento periodo="15">
+        <direccion>O</direccion>
+        <velocidad>31</velocidad>
+      </viento>
+      <racha_max periodo="15">50</racha_max>
+      <viento periodo="16">
+        <direccion>O</direccion>
+        <velocidad>31</velocidad>
+      </viento>
+      <racha_max periodo="16">52</racha_max>
+      <viento periodo="17">
+        <direccion>O</direccion>
+        <velocidad>32</velocidad>
+      </viento>
+      <racha_max periodo="17">52</racha_max>
+      <viento periodo="18">
+        <direccion>O</direccion>
+        <velocidad>32</velocidad>
+      </viento>
+      <racha_max periodo="18">52</racha_max>
+      <viento periodo="19">
+        <direccion>O</direccion>
+        <velocidad>31</velocidad>
+      </viento>
+      <racha_max periodo="19">53</racha_max>
+      <viento periodo="20">
+        <direccion>O</direccion>
+        <velocidad>31</velocidad>
+      </viento>
+      <racha_max periodo="20">55</racha_max>
+      <viento periodo="21">
+        <direccion>O</direccion>
+        <velocidad>26</velocidad>
+      </viento>
+      <racha_max periodo="21">44</racha_max>
+      <viento periodo="22">
+        <direccion>O</direccion>
+        <velocidad>26</velocidad>
+      </viento>
+      <racha_max periodo="22">41</racha_max>
+      <viento periodo="23">
+        <direccion>O</direccion>
+        <velocidad>24</velocidad>
+      </viento>
+      <racha_max periodo="23">38</racha_max>
+    </dia>
+    <dia fecha="2027-01-03" orto="08:37" ocaso="18:00">
+      <estado_cielo periodo="00" descripcion="Poco nuboso">12n</estado_cielo>
+      <estado_cielo periodo="01" descripcion="Cubierto">16n</estado_cielo>
+      <estado_cielo periodo="02" descripcion="Muy nuboso">15n</estado_cielo>
+      <estado_cielo periodo="03" descripcion="Poco nuboso">12n</estado_cielo>
+      <estado_cielo periodo="04" descripcion="Despejado">11n</estado_cielo>
+      <estado_cielo periodo="05" descripcion="Poco nuboso">12n</estado_cielo>
+      <estado_cielo periodo="06" descripcion="Nuboso">14n</estado_cielo>
+      <precipitacion periodo="00">0</precipitacion>
+      <precipitacion periodo="01">0</precipitacion>
+      <precipitacion periodo="02">0</precipitacion>
+      <precipitacion periodo="03">0</precipitacion>
+      <precipitacion periodo="04">0</precipitacion>
+      <precipitacion periodo="05">0</precipitacion>
+      <precipitacion periodo="06">0</precipitacion>
+      <prob_precipitacion periodo="0107">25</prob_precipitacion>
+      <prob_tormenta periodo="0107">0</prob_tormenta>
+      <nieve periodo="00">0</nieve>
+      <nieve periodo="01">0</nieve>
+      <nieve periodo="02">0</nieve>
+      <nieve periodo="03">0</nieve>
+      <nieve periodo="04">0</nieve>
+      <nieve periodo="05">0</nieve>
+      <nieve periodo="06">0</nieve>
+      <prob_nieve periodo="0107">0</prob_nieve>
+      <temperatura periodo="00">10</temperatura>
+      <temperatura periodo="01">10</temperatura>
+      <temperatura periodo="02">10</temperatura>
+      <temperatura periodo="03">9</temperatura>
+      <temperatura periodo="04">9</temperatura>
+      <temperatura periodo="05">9</temperatura>
+      <temperatura periodo="06">8</temperatura>
+      <sens_termica periodo="00">10</sens_termica>
+      <sens_termica periodo="01">10</sens_termica>
+      <sens_termica periodo="02">10</sens_termica>
+      <sens_termica periodo="03">6</sens_termica>
+      <sens_termica periodo="04">6</sens_termica>
+      <sens_termica periodo="05">7</sens_termica>
+      <sens_termica periodo="06">5</sens_termica>
+      <humedad_relativa periodo="00">90</humedad_relativa>
+      <humedad_relativa periodo="01">90</humedad_relativa>
+      <humedad_relativa periodo="02">76</humedad_relativa>
+      <humedad_relativa periodo="03">65</humedad_relativa>
+      <humedad_relativa periodo="04">66</humedad_relativa>
+      <humedad_relativa periodo="05">64</humedad_relativa>
+      <humedad_relativa periodo="06">63</humedad_relativa>
+      <viento periodo="00">
+        <direccion>O</direccion>
+        <velocidad>19</velocidad>
+      </viento>
+      <racha_max periodo="00">31</racha_max>
+      <viento periodo="01">
+        <direccion>O</direccion>
+        <velocidad>15</velocidad>
+      </viento>
+      <racha_max periodo="01">32</racha_max>
+      <viento periodo="02">
+        <direccion>O</direccion>
+        <velocidad>20</velocidad>
+      </viento>
+      <racha_max periodo="02">32</racha_max>
+      <viento periodo="03">
+        <direccion>NO</direccion>
+        <velocidad>18</velocidad>
+      </viento>
+      <racha_max periodo="03">32</racha_max>
+      <viento periodo="04">
+        <direccion>NO</direccion>
+        <velocidad>20</velocidad>
+      </viento>
+      <racha_max periodo="04">37</racha_max>
+      <viento periodo="05">
+        <direccion>NO</direccion>
+        <velocidad>16</velocidad>
+      </viento>
+      <racha_max periodo="05">29</racha_max>
+      <viento periodo="06">
+        <direccion>NO</direccion>
+        <velocidad>17</velocidad>
+      </viento>
+      <racha_max periodo="06">26</racha_max>
+    </dia>
+  </prediccion>
+</root>

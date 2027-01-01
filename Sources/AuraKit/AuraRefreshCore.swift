@@ -113,10 +113,11 @@ public enum AuraRefreshCore {
     /// trip its rate limit. A caller that loses the race gets `.noop` back — never `force`'s error message —
     /// since the winner's own reload is what will actually update things.
     ///
-    /// `lean` is for the Watch: it fetches only the place's own daily and hourly forecasts (4 AEMET requests)
-    /// and takes everything else from what the iPhone already pushed or what this device has cached, within
-    /// `leanReuseWindow`. The phone and Watch share one key and one rate limit, and the national feeds
-    /// (observations, UV, avisos, bulletin) are the bulk of a full pass.
+    /// Forecast, UV, warnings and bulletin come from the keyless web files, so a refresh works with no API key.
+    /// OpenData is used only with a key: for the station readings, and as a fallback when a web file fails.
+    ///
+    /// `lean` is for the Watch: it fetches only the place's forecast and warnings, and leaves out the station
+    /// feed, the bulletin and air quality, which are the bulk of a full pass.
     public static func refresh(locations: [Location], force: Bool = false,
                                onlyINE: String? = nil, lean: Bool = false) async -> RefreshOutcome {
         await CrossProcessRefreshLock.tryRun(force: force) {
@@ -124,14 +125,67 @@ public enum AuraRefreshCore {
         } ?? .noop
     }
 
-    /// How old a cached snapshot may be and still lend its UV, aviso or air quality to a lean pass.
+    /// How old a cached snapshot may be and still lend its UV or air quality to this pass.
     private static let leanReuseWindow: TimeInterval = 6 * 3600
 
-    /// The freshest cached snapshot in `location`'s province, other than its own, for province-wide data.
-    private static func provinceDonor(for location: Location, now: Date) -> WeatherSnapshot? {
-        SharedCache.read()
-            .filter { $0.ine.prefix(2) == location.provinciaCode && now.timeIntervalSince($0.updated) < leanReuseWindow }
-            .max { $0.updated < $1.updated }
+    /// The longest an OpenData request may hold up a pass. It has been down for hours at a time, and the forecast
+    /// must not wait on it.
+    private static let openDataDeadline: Double = 12
+
+    private struct Forecast: Sendable {
+        let daily: MunicipioForecast
+        let hourly: MunicipioHourly?
+        let uvMax: [String: Int]
+        /// When AEMET produced the web file; nil for an OpenData fallback.
+        let issued: Date?
+    }
+
+    /// The web files, falling back to OpenData for a key holder when AEMET's web side fails.
+    private static func forecast(for ine: String, web: AEMETWebClient,
+                                 openData: AEMETClient?) async throws -> Forecast {
+        async let hourlyLeg = try? await web.municipioHoraria(ine)
+        do {
+            let daily = try await web.municipioDiaria(ine)
+            var hourly = await hourlyLeg?.forecast
+            if hourly == nil, let openData {
+                hourly = try? await withDeadline(openDataDeadline) { try await openData.municipioHoraria(ine) }
+            }
+            return Forecast(daily: daily.forecast, hourly: hourly, uvMax: daily.uvMax, issued: daily.elaborado)
+        } catch {
+            // Offline, OpenData would fail the same way.
+            guard let openData, (error as? URLError)?.code != .notConnectedToInternet else { throw error }
+            let daily = try await withDeadline(openDataDeadline) { try await openData.municipioDiaria(ine) }
+            let hourly = try? await withDeadline(openDataDeadline) { try await openData.municipioHoraria(ine) }
+            return Forecast(daily: daily, hourly: hourly, uvMax: [:], issued: nil)
+        }
+    }
+
+    private static func withDeadline<T: Sendable>(
+        _ seconds: Double, _ operation: @escaping @Sendable () async throws -> T) async throws -> T {
+        try await withThrowingTaskGroup(of: T.self) { group in
+            group.addTask(operation: operation)
+            group.addTask {
+                try await Task.sleep(for: .seconds(seconds))
+                throw URLError(.timedOut)
+            }
+            defer { group.cancelAll() }
+            guard let first = try await group.next() else { throw CancellationError() }
+            return first
+        }
+    }
+
+    /// The avisos area to download for a place: its zone's, or the province's when the zone is unknown.
+    private static func warningArea(for location: Location) -> String? {
+        WarningZones.zones(forINE: location.ine).first.map { String($0.prefix(2)) }
+            ?? AvisoArea.forProvincia(location.provinciaCode)
+    }
+
+    private static func day(_ date: Date, in timeZone: TimeZone) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
     }
 
     private static func performRefresh(locations: [Location], force: Bool,
@@ -141,13 +195,16 @@ public enum AuraRefreshCore {
         // are cleaned up even when nothing needs fetching.
         SharedCache.prune(keepINEs: Set(locations.map(\.ine)))
 
-        guard let client = makeClient() else { return .noop }
-        // A recent 429 or rejected key parks passive refreshes (see `SharedCache.refreshBackoffUntil`); only
-        // a forced pull goes through, and a success below clears it.
+        // A recent 429, rejected key or OpenData outage parks the keyed calls on passive refreshes (see
+        // `SharedCache.refreshBackoffUntil`); a forced pull goes through, and a keyed success clears it. The
+        // keyless forecast and warnings are never parked.
+        var openData = makeClient()
         if !force, let until = SharedCache.refreshBackoffUntil, until > Date() {
-            Self.log.log("Refresh skipped: parked by backoff until \(until.formatted(.iso8601), privacy: .public)")
-            return .noop
+            Self.log.log("OpenData skipped: parked by backoff until \(until.formatted(.iso8601), privacy: .public)")
+            openData = nil
         }
+        let client = openData
+        let web = AEMETWebClient()
         var firstError: String?
         func note(_ error: Error) { if firstError == nil { firstError = message(for: error) } }
 
@@ -168,13 +225,11 @@ public enum AuraRefreshCore {
         // Bail before the network work if the trigger was already cancelled (app backgrounded, view gone).
         if Task.isCancelled { return .noop }
 
-        // One national observation fetch serves every location; nearest station is resolved locally.
-        // That product updates once per hour, and each record carries its own measurement time (`fint`).
-        // AEMET publishes each hourly reading 20-40 min after the hour, so we hold the last-known feed
-        // until the next reading is genuinely due — the stored `fint` plus one hour plus a 30-minute
-        // publish-lag margin — and skip the network call entirely until then. A forced or single-location
-        // (`onlyINE`) refresh always fetches; when we skip, each location reuses its last good station
-        // reading (carried forward in `WeatherSnapshot.make`) instead of blanking the observed card.
+        // A station reports once per hour, and AEMET publishes it 20-40 min after the hour, so each place keeps
+        // its last reading until the next one is due (that reading's time plus one hour plus a 30-minute
+        // publish lag; see `observationDue`). A forced refresh always fetches. A skipped place reuses its last
+        // good reading (carried forward in `WeatherSnapshot.make`) instead of blanking the observed card.
+        // The national OpenData download below only runs when the website's station files fail.
         // Gate the keyed observation download on AEMET's own publish marker, not a fixed timer: a cheap keyless
         // RSS notifier (`observacionRssUpdated`) says when the dataset last refreshed, and the keyed call fires
         // only when that marker has advanced past the one stored from the last fetch. A forced or single-
@@ -187,7 +242,7 @@ public enum AuraRefreshCore {
         // is a passive background pass: it must not download the national feed when nothing new is published.
         let alwaysFetch = force
         let now = Date()
-        let areas = Set(stale.compactMap { AvisoArea.forProvincia($0.provinciaCode) })
+        let areas = Set(stale.compactMap { warningArea(for: $0) })
         let primary = locations.first
         let bulletinComunidad: Comunidad? = primary.flatMap { p in
             stale.contains(where: { $0.ine == p.ine }) ? p.comunidad : nil
@@ -201,23 +256,29 @@ public enum AuraRefreshCore {
         // it last had. Each leg reports its own error via a tuple rather than the shared `note` closure,
         // which isn't safe to call concurrently from multiple child tasks; they're folded into `firstError`
         // below in the same priority order this function always used.
-        async let observationsLeg: ([StationObservation], Error?) = {
-            if lean { return ([], nil) }
-            let rssMarker: Date? = alwaysFetch ? nil : (try? await client.observacionRssUpdated())
+        async let observationsLeg: ([String: StationObservation], [StationObservation], Error?) = {
+            guard !lean else { return ([:], [], nil) }
+            // Each place's own station from the website first. The national OpenData download is only for
+            // when the website itself fails.
+            let (byPlace, websiteFailed) = await Self.stationReadings(for: stale, web: web, now: now,
+                                                                     force: force)
+            guard websiteFailed, let client else { return (byPlace, [], nil) }
+            let rssMarker: Date? = alwaysFetch ? nil
+                : try? await withDeadline(openDataDeadline) { try await client.observacionRssUpdated() }
             guard observationDueFromMarker(storedPublished: SharedCache.lastObservationPublished,
                                            rssMarker: rssMarker,
                                            storedFint: SharedCache.lastObservationFint,
-                                           now: now, force: alwaysFetch) else { return ([], nil) }
+                                           now: now, force: alwaysFetch) else { return (byPlace, [], nil) }
             do {
-                let observations = try await client.observacionTodas()
+                let observations = try await withDeadline(openDataDeadline) { try await client.observacionTodas() }
                 // Persist both markers for the next cycle: the freshest fint (display gate + TTL fallback) and,
                 // when we read one, the RSS publish time (fetch cadence). They are different clocks.
                 if let newest = observations.compactMap({ $0.timestamp }).max() {
                     SharedCache.lastObservationFint = newest
                 }
                 if let rssMarker { SharedCache.lastObservationPublished = rssMarker }
-                return (observations, nil)
-            } catch { return ([], error) }
+                return (byPlace, observations, nil)
+            } catch { return (byPlace, [], error) }
         }()
 
         // Air quality comes from MITECO's national ICA feed (not AEMET), also one download for every
@@ -225,23 +286,26 @@ public enum AuraRefreshCore {
         // never blocks the AEMET refresh.
         async let airStationsLeg: [MitecoAirQuality.Station] = lean ? [] : MitecoAirQuality.stations()
 
-        // Today's forecast max UV index — one AEMET call lists every provincial capital; resolved per
-        // location by INE. A failure just leaves the UV card hidden.
-        async let uvCitiesLeg: ([UVIForecast.City], Error?) = {
-            if lean { return ([], nil) }
-            do { return (try await client.uviCities(dia: 0), nil) } catch { return ([], error) }
-        }()
-
-        // Fetch each distinct avisos area at most once, then resolve per location by province.
-        // An area whose call fails is left out of the result (not set to `[]`), so its locations keep the
-        // aviso they already had instead of flapping to "none" and re-notifying on the next good fetch.
+        // Fetch each distinct avisos area at most once, then resolve per location by zone. An area whose fetch
+        // fails is left out of the result (not set to `[]`), so its locations keep the aviso they already had
+        // instead of flapping to "none" and re-notifying on the next good fetch.
         async let alertsLeg: ([String: [WeatherAlert]], Error?) = {
-            if lean { return ([:], nil) }
             var alertsByArea: [String: [WeatherAlert]] = [:]
             var firstAreaError: Error?
             for area in areas {
-                do { alertsByArea[area] = try await client.avisos(area: area) }
-                catch { if firstAreaError == nil { firstAreaError = error } }
+                do { alertsByArea[area] = try await web.avisos(area: area) }
+                catch {
+                    var failure = error
+                    if let client {
+                        do {
+                            alertsByArea[area] = try await withDeadline(openDataDeadline) {
+                                try await client.avisos(area: area)
+                            }
+                            continue
+                        } catch { failure = error }
+                    }
+                    if firstAreaError == nil { firstAreaError = failure }
+                }
             }
             return (alertsByArea, firstAreaError)
         }()
@@ -250,68 +314,66 @@ public enum AuraRefreshCore {
         // there (only that snapshot carries the narrative — it's what the Watch renders).
         async let bulletinLeg: (ForecastBulletin?, Error?) = {
             guard !lean, let comunidad = bulletinComunidad else { return (nil, nil) }
-            do { return (try await client.comunidadBulletin(comunidad), nil) } catch { return (nil, error) }
+            do { return (try await web.comunidadBulletin(comunidad), nil) }
+            catch {
+                guard let client, (error as? URLError)?.code != .notConnectedToInternet else { return (nil, error) }
+                do {
+                    return (try await withDeadline(openDataDeadline) {
+                        try await client.comunidadBulletin(comunidad)
+                    }, nil)
+                } catch { return (nil, error) }
+            }
         }()
 
-        let (observations, obsError) = await observationsLeg
-        if let obsError { note(obsError) }
+        let (stationByPlace, observations, obsError) = await observationsLeg
         let airStations = await airStationsLeg
-        let (uvCities, uvError) = await uvCitiesLeg
-        if let uvError { note(uvError) }
         let (alertsByArea, alertsError) = await alertsLeg
         if let alertsError { note(alertsError) }
         let (primaryBulletin, bulletinError) = await bulletinLeg
-        if let bulletinError { note(bulletinError) }
 
-        // A rejected key or a rate limit won't clear by trying the next place: stop, and park passive
-        // refreshes so the next widget reload or background pass doesn't repeat the doomed calls.
-        let legErrors = [obsError, uvError, alertsError, bulletinError].compactMap { $0 }
-        var fatal = legErrors.first(where: Self.isAuthRejection) != nil
-        if fatal {
-            SharedCache.parkForRejectedKey(until: Date().addingTimeInterval(Self.authBackoff))
-            Self.log.error("Backoff set (auth rejected by a leg) for \(Int(Self.authBackoff), privacy: .public)s")
+        // The station feed and the bulletin are extras: their failure hides or keeps a card, and only a rejected
+        // key is worth telling the user about.
+        func park(after error: Error) {
+            if Self.isAuthRejection(error) {
+                firstError = message(for: error)
+                SharedCache.parkForRejectedKey(until: Date().addingTimeInterval(Self.authBackoff))
+                Self.log.error("Backoff set (auth rejected) for \(Int(Self.authBackoff), privacy: .public)s")
+            } else if !SharedCache.keyRejected, Self.isOpenDataUnavailable(error) {
+                SharedCache.refreshBackoffUntil = Date().addingTimeInterval(Self.rateLimitBackoff)
+                Self.log.error("Backoff set (OpenData unavailable) for \(Int(Self.rateLimitBackoff), privacy: .public)s")
+                // The phone and the Watch draw on one AEMET key, so one device's 429 parks the other too.
+                #if canImport(WatchConnectivity)
+                if case AEMETClient.ClientError.rateLimited = error { WatchSync.shared.shareBackoff() }
+                #endif
+            }
         }
+        // Warnings and bulletin errors count here only when they came from the OpenData fallback.
+        let keyedErrors = [obsError, bulletinError as? AEMETClient.ClientError,
+                           alertsError as? AEMETClient.ClientError].compactMap { $0 }
+        keyedErrors.forEach(park)
+        if keyedErrors.isEmpty, !observations.isEmpty { SharedCache.refreshBackoffUntil = nil }
 
         var events: [RefreshEvent] = []
         var didUpdate = false
         for location in stale {
-            if fatal { break }
             // Stop fetching the rest the moment the task is cancelled; whatever was already upserted still
             // stands, so a partial refresh isn't wasted.
             if Task.isCancelled { break }
             // Read the still-cached snapshot once: it seeds the observation carry-forward when this cycle
             // skipped the hourly fetch, and it's the "old" value a notification compares against.
             let previous = SharedCache.snapshot(forINE: location.ine)
-            // The daily and hourly forecasts are two independent AEMET calls for the same location, so
-            // they run together rather than back to back — one more pair that doesn't need to eat into a
-            // widget-triggered refresh's tight execution window twice over.
-            async let dailyLeg: Result<MunicipioForecast, Error> = {
-                do { return .success(try await client.municipioDiaria(location.ine)) }
-                catch { return .failure(error) }
-            }()
-            async let hourlyLeg = try? await client.municipioHoraria(location.ine)
-            let daily: MunicipioForecast
-            switch await dailyLeg {
-            case .success(let value): daily = value
-            case .failure(let error):
+            let forecast: Forecast
+            do { forecast = try await Self.forecast(for: location.ine, web: web, openData: client) }
+            catch {
                 note(error)
-                if Self.isAuthRejection(error) {
-                    SharedCache.parkForRejectedKey(until: Date().addingTimeInterval(Self.authBackoff)); fatal = true
-                    Self.log.error("Backoff set (auth rejected for \(location.ine, privacy: .public)) for \(Int(Self.authBackoff), privacy: .public)s")
-                } else if case AEMETClient.ClientError.rateLimited = error {
-                    SharedCache.refreshBackoffUntil = Date().addingTimeInterval(Self.rateLimitBackoff); fatal = true
-                    Self.log.error("Backoff set (rate limited at \(location.ine, privacy: .public)) for \(Int(Self.rateLimitBackoff), privacy: .public)s")
-                    // The phone and the Watch draw on one AEMET key, so one device's 429 parks the other too.
-                    #if canImport(WatchConnectivity)
-                    WatchSync.shared.shareBackoff()
-                    #endif
-                }
+                if client != nil { park(after: error) }
                 continue
             }
-            let hourly = await hourlyLeg
-            let observed = StationObservation.nearest(toLatitude: location.latitude,
-                                                      longitude: location.longitude,
-                                                      in: observations)
+            let own = previous.flatMap { now.timeIntervalSince($0.updated) < leanReuseWindow ? $0 : nil }
+            let observed = stationByPlace[location.ine]
+                ?? StationObservation.nearest(toLatitude: location.latitude,
+                                              longitude: location.longitude,
+                                              in: observations)
             // Air quality and hourly UV are also independent of each other and of the pair above, so they
             // run concurrently too. Air quality: pull each pollutant from the nearest station that measures
             // it (O₃ and SO₂ often aren't at the closest, urban-traffic station), then compose the índice
@@ -326,23 +388,26 @@ public enum AuraRefreshCore {
             async let uvHourlyLeg = OpenMeteoUV.fetch(latitude: location.latitude,
                                                       longitude: location.longitude)
             let breakdown = await breakdownLeg
-            // A lean pass fetched none of the above: lend UV and the aviso from the place's own recent copy or
-            // a same-province one, and air quality from its own copy only (it is station-specific).
-            let own = previous.flatMap { now.timeIntervalSince($0.updated) < leanReuseWindow ? $0 : nil }
-            let donor = lean ? (own ?? provinceDonor(for: location, now: now)) : nil
+            // A lean pass fetched no air quality: keep the place's own recent copy (it is station-specific).
             let airQuality = lean ? own?.airQuality
                 : (MitecoAirQuality.composite(from: breakdown)
                     ?? MitecoAirQuality.nearest(toLatitude: location.latitude,
                                                 longitude: location.longitude, in: airStations))
-            let uvIndex = lean ? donor?.uvIndex : UVIndex.pick(ine: location.ine, in: uvCities)
+            let uvIndex = forecast.uvMax[day(now, in: location.timeZone)].map { UVIndex(value: $0) } ?? own?.uvIndex
             let uvHourly = await uvHourlyLeg
-            let area = AvisoArea.forProvincia(location.provinciaCode)
-            let alert: WeatherAlert? = lean ? donor?.alert
-                : (area.flatMap { alertsByArea[$0] }
-                    .map { $0.topActive(forProvince: location.provinciaCode) }
-                    ?? (area != nil ? previous?.alert : nil))   // area fetch failed: keep the last aviso
+            let zones = WarningZones.zones(forINE: location.ine)
+            let area = warningArea(for: location)
+            let alert: WeatherAlert? = area.flatMap { alertsByArea[$0] }
+                .map { zones.isEmpty ? $0.topActive(forProvince: location.provinciaCode)
+                                     : $0.topActive(forZones: zones) }
+                ?? (area != nil ? previous?.alert : nil)   // area fetch failed: keep the last aviso
+            // An older forecast file than the one already shown is ignored, unless the warning changed.
+            if let issued = forecast.issued, let cached = SharedCache.forecastIssued(forINE: location.ine),
+               issued < cached, own?.hasCurrentHourData == true, alert == previous?.alert {
+                continue
+            }
             let bulletin = location.ine == primary?.ine ? primaryBulletin : nil
-            let snapshot = WeatherSnapshot.make(location: location, daily: daily, hourly: hourly,
+            let snapshot = WeatherSnapshot.make(location: location, daily: forecast.daily, hourly: forecast.hourly,
                                                 observed: observed, previousObserved: previous,
                                                 alert: alert,
                                                 airQuality: airQuality, uvIndex: uvIndex,
@@ -361,17 +426,57 @@ public enum AuraRefreshCore {
             // where the existing cache is nil or itself thin, still writes.
             if snapshot.hasCurrentHourData || !(previous?.hasCurrentHourData ?? false) {
                 SharedCache.upsert(snapshot)
+                if let issued = forecast.issued { SharedCache.setForecastIssued(issued, forINE: location.ine) }
             }
             didUpdate = true
-            SharedCache.refreshBackoffUntil = nil
         }
 
         return RefreshOutcome(events: events, didUpdate: didUpdate, errorMessage: firstError)
     }
 
+    /// The website's station reading for each place whose next one is due (every time when forced). A place
+    /// left out keeps the reading it already had. `failed` says the website did not answer for some place;
+    /// being offline does not count, since OpenData would not answer either.
+    private static func stationReadings(for locations: [Location], web: AEMETWebClient, now: Date,
+                                        force: Bool) async -> (readings: [String: StationObservation], failed: Bool) {
+        let due = locations.filter {
+            observationDue(anchor: SharedCache.snapshot(forINE: $0.ine)?.observedAt, now: now, force: force)
+        }
+        return await withTaskGroup(of: (String, StationObservation?, Bool).self) { group in
+            for location in due {
+                group.addTask {
+                    do {
+                        let reading = try await web.nearestReading(latitude: location.latitude,
+                                                                   longitude: location.longitude, now: now)
+                        return (location.ine, reading, false)
+                    } catch {
+                        return (location.ine, nil, (error as? URLError)?.code != .notConnectedToInternet)
+                    }
+                }
+            }
+            var readings: [String: StationObservation] = [:]
+            var failed = false
+            for await (ine, reading, error) in group {
+                readings[ine] = reading
+                failed = failed || error
+            }
+            return (readings, failed)
+        }
+    }
+
     private static let log = Logger(subsystem: "com.mab.Aura", category: "refresh")
     private static let authBackoff: TimeInterval = 60 * 60
     private static let rateLimitBackoff: TimeInterval = 10 * 60
+
+    /// OpenData itself is not answering (or is throttling), so asking again soon would only cost time.
+    private static func isOpenDataUnavailable(_ error: Error) -> Bool {
+        switch error {
+        case AEMETClient.ClientError.rateLimited: return true
+        case AEMETClient.ClientError.http(let code): return code >= 500
+        case let urlError as URLError: return urlError.code == .timedOut
+        default: return false
+        }
+    }
 
     /// AEMET answers 401/403 when it rejects the api_key.
     private static func isAuthRejection(_ error: Error) -> Bool {
@@ -397,8 +502,10 @@ public enum AuraRefreshCore {
             return auraString("error.network", code)
         case AEMETClient.ClientError.aemetStatus(let code, let desc):
             return auraString("error.aemetStatus", code, desc)
-        case AEMETClient.ClientError.decoding:
+        case AEMETClient.ClientError.decoding, AEMETWebClient.ClientError.decoding:
             return auraString("error.decoding")
+        case AEMETWebClient.ClientError.http(let code):
+            return auraString("error.network", code)
         case let urlError as URLError where urlError.code == .notConnectedToInternet:
             return auraString("error.offline")
         default:

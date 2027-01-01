@@ -21,15 +21,16 @@ struct AuraApp: App {
                 // Widget deep link: a per-location Lock Screen or Home widget carries `aura://location/<ine>`,
                 // so a tap opens the app to the place that widget shows instead of the app's own active one.
                 .onOpenURL { url in
-                    guard url.scheme == "aura", url.host == "location" else { return }
-                    let ine = url.lastPathComponent
-                    if !ine.isEmpty { store.select(ine: ine) }
+                    if let link = AuraDeepLink.parse(url) {
+                        store.open(ine: link.ine, showingWarning: link.showsWarning)
+                    }
                 }
                 // Cache every saved location at launch so widgets have data whichever one is picked,
                 // and sweep any stale radar frames and surface maps left in the Caches directory.
                 .task {
                     RadarService.pruneCache()
                     SurfaceAnalysisService.pruneCache()
+                    SatelliteService.pruneCache()
                     await AEMETService.refreshAllForWidgets(store.favorites)
                     // Also re-arm here, not just on `.background`: iOS cancels any pending BGTaskScheduler
                     // request outright when the user swipes the app away from the switcher, and that

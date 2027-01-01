@@ -902,8 +902,9 @@ public extension WeatherSnapshot {
     }
 
     /// The representative wind speed for a daily forecast block, km/h — same block preference as the sky.
+    /// OpenData writes an elapsed or missing block as 0 km/h with no direction; that is no data, not calm.
     private static func dailyWind(_ dia: MunicipioForecast.Dia) -> Int? {
-        let blocks = dia.viento ?? []
+        let blocks = (dia.viento ?? []).filter { !($0.velocidad == 0 && ($0.direccion ?? "").isEmpty) }
         for periodo in dailyBlockPreference {
             if let speed = blocks.first(where: { $0.periodo == periodo })?.velocidad { return speed }
         }

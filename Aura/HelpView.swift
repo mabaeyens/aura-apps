@@ -199,7 +199,6 @@ struct HelpView: View {
             iconRow("info.circle",         auraString("settings.aboutRow"), auraString("help.icon.about.body"))
             iconRow("location.fill",       auraString("help.icon.myLocation.title"), auraString("help.icon.myLocation.body"))
             iconRow("mappin.slash",        auraString("help.icon.noLocation.title"), auraString("help.icon.noLocation.body"))
-            iconRow("key",                 auraString("help.icon.missingKey.title"), auraString("help.icon.missingKey.body"))
             iconRow("checkmark.seal",      auraString("onboarding.keySaved"), auraString("help.icon.keySaved.body"))
             iconRow("plus",                auraString("help.icon.add.title"), auraString("help.icon.add.body"))
             iconRow("checkmark",           auraString("help.icon.selected.title"), auraString("help.icon.selected.body"))

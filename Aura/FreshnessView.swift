@@ -22,6 +22,7 @@ struct FreshnessView: View {
                 row("clock",              auraString("freshness.forecast.title"), auraString("freshness.forecast.body"))
                 row("text.alignleft",     auraString("freshness.bulletin.title"), auraString("freshness.bulletin.body"))
                 row("antenna.radiowaves.left.and.right", auraString("freshness.radar.title"), auraString("freshness.radar.body"))
+                row("globe.europe.africa.fill", auraString("freshness.satellite.title"), auraString("freshness.satellite.body"))
                 row("sun.max.fill",       auraString("freshness.uv.title"),    auraString("freshness.uv.body"))
                 row("aqi.medium",         auraString("freshness.air.title"),   auraString("freshness.air.body"))
                 row("exclamationmark.triangle.fill", auraString("freshness.aviso.title"), auraString("freshness.aviso.body"))

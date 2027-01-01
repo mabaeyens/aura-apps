@@ -2,9 +2,9 @@ import AuraKit
 import SwiftUI
 
 /// "Predicción" — the official, human-written forecast bulletin AEMET issues for the selected
-/// location's autonomous community. Read from AEMET's OpenData normalized-text products
-/// (`AEMETClient.comunidadBulletin`), which resolve to the bulletin that covers today. The issue
-/// date is always shown so the reader can see how fresh it is. Needs the API key (Ajustes).
+/// location's autonomous community. Read from AEMET's website (`AEMETWebClient.comunidadBulletin`), with no
+/// API key; OpenData is the fallback for a key holder. The issue date is always shown so the reader can see how
+/// fresh it is.
 struct ForecastTextView: View {
     @EnvironmentObject private var store: LocationStore
     @Environment(\.dismiss) private var dismiss
@@ -95,19 +95,25 @@ struct ForecastTextView: View {
 
     private func load() async {
         guard let comunidad else { return }
-        guard let client = AEMETService.client() else {
-            bulletin = nil
-            errorMessage = auraString("error.missingKey")
-            return
-        }
         isLoading = true
         errorMessage = nil
         do {
-            bulletin = try await client.comunidadBulletin(comunidad)
+            bulletin = try await Self.fetch(comunidad)
         } catch {
             errorMessage = AEMETService.message(for: error)
         }
         isLoading = false
+    }
+
+    private static func fetch(_ comunidad: Comunidad) async throws -> ForecastBulletin {
+        do {
+            return try await AEMETWebClient().comunidadBulletin(comunidad)
+        } catch {
+            // Offline, OpenData would fail the same way.
+            guard let client = AEMETService.client(),
+                  (error as? URLError)?.code != .notConnectedToInternet else { throw error }
+            return try await client.comunidadBulletin(comunidad)
+        }
     }
 
     private static func dateText(_ date: Date) -> String {
